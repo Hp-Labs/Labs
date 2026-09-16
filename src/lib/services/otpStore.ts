@@ -121,14 +121,7 @@ export function verifyRegistrationOTPs(email: string, emailOTP: string, phoneOTP
   const inputEmailHash = hashOTP(emailOTP);
   const emailMatch = timingSafeCompare(record.email_otp, inputEmailHash);
 
-  // Phone OTP is only checked if phone was provided during OTP generation
-  let phoneMatch = true;
-  if (record.phone_otp && record.phone_otp !== '' && phoneOTP) {
-    const inputPhoneHash = hashOTP(phoneOTP);
-    phoneMatch = timingSafeCompare(record.phone_otp, inputPhoneHash);
-  }
-
-  if (emailMatch && phoneMatch) {
+  if (emailMatch) {
     db.prepare("DELETE FROM otp_store WHERE identifier = ?").run(id);
     return true;
   }
@@ -255,3 +248,4 @@ export function generateAndStoreLoginOTP(email: string): string {
 
   return emailOTP;
 }
+

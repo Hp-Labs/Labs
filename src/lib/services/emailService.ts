@@ -143,7 +143,7 @@ const BASE_TEMPLATE = (content: string, ctaButton?: string) => `
 <body>
   <div class="container">
     <div class="header">
-      <div class="logo">Hp<span>Labs</span></div>
+      <div style="text-align: center; margin-bottom: 8px;"><img src="https://hplabs.in/hplabs-logo.png" alt="HPLabs Logo" style="height: 36px; object-fit: contain; background: white; padding: 4px; border-radius: 4px;" /></div><div class="logo">HP<span>LABS</span></div>
       <div class="tagline">Hack Smarter. Learn Faster.</div>
     </div>
     <div class="body">
@@ -374,5 +374,7 @@ export function getLabCompletionEmail(username: string, labName: string, xpAward
     <p>Keep hacking to climb the leaderboard and unlock new tiers!</p>
   `, '<a href="https://hplabs.in/labs" class="cta-button">Next Lab →</a>');
 }
+
+
 
 

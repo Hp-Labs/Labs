@@ -158,9 +158,14 @@ export default function RegisterPage() {
                 {loading ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div> : "Verify & Activate Account"}
               </button>
               
-              <button type="button" onClick={() => setStep(1)} className="w-full py-2 text-sm text-gray-400 hover:text-white transition-colors">
-                Back
-              </button>
+              <div className="flex flex-col gap-2 mt-4">
+                <button type="button" onClick={handleRequestOTP} disabled={loading} className="w-full py-2 text-sm text-purple-400 hover:text-purple-300 transition-colors">
+                  Didn't receive code? Resend OTP
+                </button>
+                <button type="button" onClick={() => setStep(1)} className="w-full py-2 text-sm text-gray-400 hover:text-white transition-colors">
+                  Back to Registration
+                </button>
+              </div>
             </form>
           )}
 
