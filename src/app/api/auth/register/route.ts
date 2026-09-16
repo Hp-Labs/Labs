@@ -63,8 +63,21 @@ export async function POST(req: NextRequest) {
     }
 
     // 3. Database Uniqueness Check
-    if (getUserByEmail(normEmail)) {
-      return NextResponse.json({ success: false, message: 'Account already created, please login' }, { status: 400 });
+    const existingUser = getUserByEmail(normEmail);
+    if (existingUser) {
+      if (existingUser.emailVerified) {
+        return NextResponse.json({ success: false, message: 'Account already created, please login' }, { status: 400 });
+      } else {
+        // User exists but unverified. Resend OTP and allow them to verify.
+        import('@/lib/services/otpStore').then(({ generateAndStoreRegistrationOTPs }) => {
+          generateAndStoreRegistrationOTPs(normEmail, normPhone || undefined);
+        }).catch(e => console.error("Failed to generate OTP:", e));
+        return NextResponse.json({ 
+          success: true, 
+          message: 'Account pending verification. OTP has been resent to your email.',
+          requiresVerification: true
+        });
+      }
     }
 
     // 3.5 Phone Number Limit Check
