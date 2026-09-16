@@ -28,7 +28,7 @@ function pruneExpiredOTPs() {
 }
 
 function generateSecureAlphanumericOTP(length = 8) {
-  const charset = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no ambiguous chars (0,O,I,1)
+  const charset = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // lowercase, uppercase, numbers (no ambiguous 0,O,I,1,l)
   let secureOtp = '';
   while (secureOtp.length < length) {
     const byte = crypto.randomBytes(1)[0];
@@ -228,7 +228,7 @@ export function generateAndStoreLoginOTP(email: string): string {
   pruneExpiredOTPs();
   const db = getDb();
   const id = 'login_' + email.toLowerCase();
-  const emailOTP = generateSecureAlphanumericOTP(6);
+  const emailOTP = generateSecureAlphanumericOTP(8);
   const emailOTPHash = hashOTP(emailOTP);
   const now = Date.now();
   

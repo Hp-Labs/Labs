@@ -25,15 +25,17 @@ export default function LoginPage() {
       });
 
       const data = await res.json();
-      if (!res.ok || !data.success) {
-        if (data.requiresVerification) {
-          if (data.type === 'login') {
-            router.replace(`/verify-login?email=${encodeURIComponent(data.email || email)}`);
-          } else {
-            router.replace(`/verify-email?email=${encodeURIComponent(email)}`);
-          }
-          return;
+
+      if (data.requiresVerification) {
+        if (data.type === 'login') {
+          router.replace(`/verify-login?email=${encodeURIComponent(data.email || email)}`);
+        } else {
+          router.replace(`/verify-email?email=${encodeURIComponent(email)}`);
         }
+        return;
+      }
+
+      if (!res.ok || !data.success) {
         setError(data.message || 'Login failed. Invalid credentials.');
         setLoading(false);
         return;
@@ -143,4 +145,5 @@ export default function LoginPage() {
     </div>
   );
 }
+
 

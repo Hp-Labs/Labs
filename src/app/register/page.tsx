@@ -21,11 +21,13 @@ export default function RegisterPage() {
   
   const [step, setStep] = useState<1 | 2>(1);
   const [error, setError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
   const [loading, setLoading] = useState(false);
 
   async function handleRequestOTP(e: React.FormEvent) {
     e.preventDefault();
     setError('');
+    setSuccessMsg('');
     setLoading(true);
 
     try {
@@ -42,6 +44,7 @@ export default function RegisterPage() {
         return;
       }
 
+      setSuccessMsg(data.message || 'Account created! Please verify your email.');
       setStep(2);
       setLoading(false);
     } catch (err) {
@@ -53,6 +56,7 @@ export default function RegisterPage() {
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault();
     setError('');
+    setSuccessMsg('');
     setLoading(true);
 
     try {
@@ -96,6 +100,12 @@ export default function RegisterPage() {
             </div>
             <p className="text-sm text-gray-400">Join the elite platform.</p>
           </div>
+
+          {successMsg && (
+            <div className="bg-emerald-500/10 border border-emerald-500/50 text-emerald-400 p-3 rounded-lg text-sm text-center mb-4">
+              {successMsg}
+            </div>
+          )}
 
           {error && (
             <div className="bg-red-500/10 border border-red-500/50 text-red-400 p-3 rounded-lg text-sm text-center mb-4">
@@ -180,4 +190,5 @@ export default function RegisterPage() {
     </div>
   );
 }
+
 
