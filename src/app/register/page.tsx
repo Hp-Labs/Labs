@@ -57,7 +57,7 @@ export default function RegisterPage() {
       const res = await fetch('/api/auth/register-otp/verify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, emailOTP, phoneOTP: phoneOTP || '00000000' }) 
+        body: JSON.stringify({ email, emailOTP, phoneOTP: '00000000' }) 
       });
 
       const data = await res.json();
@@ -136,17 +136,11 @@ export default function RegisterPage() {
           ) : (
             <form onSubmit={handleRegister} className="space-y-4">
               <div className="bg-purple-900/20 border border-purple-500/30 text-purple-200 p-4 rounded-lg text-sm text-center mb-2">
-                We sent verification codes to your Email and Phone.
+                We sent a verification code to your Email.
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-300 mb-1">Email OTP</label>
                 <input type="text" value={emailOTP} onChange={e => setEmailOTP(e.target.value.trim())} required
-                  className="w-full font-mono tracking-widest text-center text-xl bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-gray-700 focus:outline-none focus:border-purple-500 transition-all"
-                  placeholder="XXXXXXXX" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-300 mb-1">SMS OTP</label>
-                <input type="text" value={phoneOTP} onChange={e => setPhoneOTP(e.target.value.trim())} required
                   className="w-full font-mono tracking-widest text-center text-xl bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-gray-700 focus:outline-none focus:border-purple-500 transition-all"
                   placeholder="XXXXXXXX" />
               </div>
@@ -173,3 +167,4 @@ export default function RegisterPage() {
     </div>
   );
 }
+
