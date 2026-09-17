@@ -36,6 +36,8 @@ export interface Vulnerability {
   steps: LabStep[];
   tools: string[];
   flagFormat: string;
+  prevention?: string;
+  solution?: string;
   tags: string[];
 }
 
@@ -1186,3 +1188,5 @@ export const XP_TO_RANK = [
   { rank: "Red Teamer", minXP: 10000, icon: "" },
   { rank: "Legend", minXP: 25000, icon: "" },
 ];
+
+

@@ -36,7 +36,7 @@ import { SecurePoCUploader } from "@/components/SecurePoCUploader";
 import { TARGET_CONFIG } from "@/lib/config/targetConfig";
 import { useAuth } from "@/lib/auth";
 
-type TabType = "info" | "lab" | "steps" | "tools" | "review";
+type TabType = "info" | "lab" | "steps" | "tools" | "review" | "solution";
 
 export default function LabPage() {
   const params = useParams();
@@ -241,6 +241,7 @@ export default function LabPage() {
     { key: "steps", label: "Steps & Hints", icon: ChevronRight },
     { key: "tools", label: "Recommended Tools", icon: Shield },
     { key: "review", label: "Learning Review", icon: Shield },
+    { key: "solution", label: "Solution & Mitigation", icon: BookOpen },
   ];
 
   const difficultyColor =
@@ -980,11 +981,45 @@ export default function LabPage() {
                         </div>
                       </div>
                     </div>
-                  </div>
-                )}
+                    </div>
+                  )}
+
+                  {activeTab === "solution" && (
+                    <div className="space-y-4">
+                      <div className="border-[var(--hp-primary)]/30 border-2 rounded-2xl p-5 bg-[var(--hp-bg-2)]">
+                        <h3 className="text-lg font-semibold text-[var(--hp-text)] mb-2 flex items-center gap-2">
+                          <BookOpen size={18} className="text-[var(--hp-primary)]" /> Solution & Mitigation
+                        </h3>
+                        {!solved ? (
+                          <div className="text-center p-8 border border-dashed border-[var(--hp-border)] rounded-xl bg-[var(--hp-bg-3)]">
+                            <Shield size={48} className="mx-auto text-[var(--hp-text-muted)] mb-4 opacity-50" />
+                            <h4 className="text-md font-semibold text-[var(--hp-text)] mb-2">Complete the lab first!</h4>
+                            <p className="text-sm text-[var(--hp-text-muted)]">
+                              To ensure you learn the core concepts, the exact solution and code-level prevention strategies are unlocked only after you submit the correct flag.
+                            </p>
+                          </div>
+                        ) : (
+                          <div className="space-y-6 mt-6">
+                            <div>
+                              <h4 className="text-xs font-bold text-[var(--hp-text-muted)] uppercase tracking-wider mb-2">Solution Walkthrough</h4>
+                              <p className="text-sm text-[var(--hp-text)] leading-relaxed bg-[var(--hp-bg-3)] p-4 rounded-xl border border-[var(--hp-border)] whitespace-pre-wrap">
+                                {vuln.solution || "Solution details are being updated for this lab."}
+                              </p>
+                            </div>
+                            <div>
+                              <h4 className="text-xs font-bold text-[var(--hp-text-muted)] uppercase tracking-wider mb-2">Prevention & Mitigation</h4>
+                              <p className="text-sm text-emerald-400 leading-relaxed bg-[var(--hp-bg-3)] p-4 rounded-xl border border-emerald-500/30 whitespace-pre-wrap">
+                                {vuln.prevention || "Prevention guidelines are being updated for this lab."}
+                              </p>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
 
           {/* Right: Sidebar */}
           <div className="space-y-5">
