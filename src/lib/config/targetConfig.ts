@@ -4,6 +4,6 @@
 // ============================================================
 
 export const TARGET_CONFIG = {
-  domain: "https://hpvuln.in",
+  domain: "hpvuln.in",
   ip: "216.198.79.1",
 };

@@ -11,7 +11,7 @@ import {
   ChevronDown,
   ChevronRight,
   Terminal,
-  Shield,
+  Shield, ShieldAlert,
   Zap,
   AlertTriangle,
   Info,
