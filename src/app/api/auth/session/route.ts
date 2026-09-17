@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { NextRequest, NextResponse } from "next/server";
 import { getSession, destroySession, refreshSession } from "@/lib/services/sessionStore";
 import { getUserById } from "@/lib/services/userStore";
