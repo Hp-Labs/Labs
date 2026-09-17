@@ -47,11 +47,11 @@ const planFeatures = {
     color: "var(--hp-cyan)"
   },
   INTERMEDIATE: {
-    topFeatures: ["Access to Intermediate labs (Medium/High)", "1.5-hour lab sessions", "Multi-step vulnerability scenarios", "Skill-wise progress tracking", "Advanced practical challenges"],
+    topFeatures: ["Access to Intermediate labs (Medium/High)", "1.5-hour lab sessions", "Multi-step vulnerability scenarios", "Skill-wise progress tracking", "Advanced practical challenges", "Reactivate labs when time is up"],
     color: "var(--hp-primary)"
   },
   ADVANCED: {
-    topFeatures: ["Full lab library (including Critical)", "2-hour lab sessions", "Complex attack-chain scenarios", "Full Skill Passport", "CPE-eligible tracking support"],
+    topFeatures: ["Full lab library (including Critical)", "2-hour lab sessions", "Complex attack-chain scenarios", "Full Skill Passport", "CPE-eligible tracking support", "Reactivate labs when time is up"],
     color: "var(--hp-purple, #bf5fff)"
   }
 };
