@@ -106,7 +106,7 @@ export default function LabPage() {
     return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   };
 
-  const handleActivate = async () => {
+    const handleActivate = async () => {
     setActivating(true);
     try {
       const res = await fetch(`/api/labs/${vuln.id}/activity`, {
@@ -115,8 +115,20 @@ export default function LabPage() {
         body: JSON.stringify({ action: "start" })
       });
       const data = await res.json();
+      
+      if (!res.ok || data.error) {
+        alert(data.error || "Failed to activate lab");
+        setActivating(false);
+        return;
+      }
+      
       if (data.sessionId) setLabSessionId(data.sessionId);
-    } catch (e) { console.error(e); }
+    } catch (e) { 
+      console.error(e); 
+      alert("Network error");
+      setActivating(false);
+      return;
+    }
 
     // Instant activation (no timeout)
     const ip = TARGET_CONFIG.ip;

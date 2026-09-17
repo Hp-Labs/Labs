@@ -40,15 +40,18 @@ export async function POST(
       const exists = getLabById(labId) || VULNERABILITIES.find(v => v.id === labId); 
       if (!exists) return NextResponse.json({ error: "Lab not found" }, { status: 404 }); 
       
-      // Destroy any existing session for this lab to avoid duplicates
-      const existing = getUserLabSessions(userId).find(s => s.labId === labId);
-      if (existing) {
-        destroyLabSession(existing.labSessionId);
-      }
-
       const user = getUserById(userId);
       const isPremiumValid = user?.premiumUntil ? user.premiumUntil > Date.now() : false;
       const plan = (isPremiumValid && user?.plan) ? user.plan : 'FREE';
+
+      // Destroy any existing session for this lab to avoid duplicates (but block free/basic if expired)
+      const existing = getUserLabSessions(userId).find(s => s.labId === labId);
+      if (existing) {
+        if (existing.expiresAt <= Date.now() && !existing.completed && !user?.isAdmin && (plan === 'FREE' || plan === 'BASIC')) {
+            return NextResponse.json({ error: "Free and Basic plan users cannot reactivate expired labs. Please upgrade to Premium." }, { status: 403 });
+        }
+        destroyLabSession(existing.labSessionId);
+      }
       
       let ttlMs = 45 * 60 * 1000; // Free: 45 min
       if (plan === 'BASIC') ttlMs = 60 * 60 * 1000; // 1 hour

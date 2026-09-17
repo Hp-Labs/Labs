@@ -109,6 +109,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     // Check for existing active (non-completed, non-expired) session
     const allSessions = getUserLabSessions(auth.userId);
+
+    const previouslyExpired = allSessions.find(
+      (s) => s.labId === labId && !s.completed && s.expiresAt <= Date.now()
+    );
+
+    if (previouslyExpired && (effectivePlan === 'FREE' || effectivePlan === 'BASIC') && !user.isAdmin) {
+      return NextResponse.json({ success: false, error: "Free and Basic plan users cannot reactivate expired labs. Please upgrade to Premium." }, { status: 403 });
+    }
+
     const existing = allSessions.find(
       (s) => s.labId === labId && !s.completed && s.expiresAt > Date.now()
     );
