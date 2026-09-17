@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
@@ -9,6 +9,12 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  useEffect(() => {
+      if (typeof window !== 'undefined' && window.location.search.includes('registered=true')) {
+        setSuccess('Account created! Now login to your account.');
+      }
+    }, []);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -145,5 +151,7 @@ export default function LoginPage() {
     </div>
   );
 }
+
+
 
 

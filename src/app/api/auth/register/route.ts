@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
   try {
     // 1. IP Rate Limiting
     const ip = req.headers.get('x-forwarded-for') || 'unknown';
-    if (!consumeRateLimit(`register_ip_${ip}`, 5, 60 * 60 * 1000)) {
+    if (!consumeRateLimit(`register_ip_${ip}`, 10, 60 * 60 * 1000)) {
       return NextResponse.json({ success: false, message: 'Too many registration attempts from this IP' }, { status: 429 });
     }
 
@@ -43,8 +43,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, message: 'Missing required fields (username, email, password)' }, { status: 400 });
     }
 
-    // 2. Normalization & Length Validation
     const normEmail = email.trim().toLowerCase();
+
+    // Email OTP Rate Limiting (Max 3 OTPs per 15 minutes)
+    if (!consumeRateLimit(`otp_gen_${normEmail}`, 3, 15 * 60 * 1000)) {
+      return NextResponse.json({ success: false, message: 'Too many OTP requests. Please wait 15 minutes.' }, { status: 429 });
+    }
+
+    // 2. Normalization & Length Validation
     const normUsername = username.trim();
     const normPhone = phone ? phone.trim() : "";
 

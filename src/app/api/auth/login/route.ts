@@ -20,6 +20,11 @@ export async function POST(req: NextRequest) {
 
     const normIdentifier = emailOrUsername.trim().toLowerCase();
 
+    // Email OTP Rate Limiting (Max 3 OTPs per 15 mins)
+    if (!consumeRateLimit(\otp_gen_\\, 3, 15 * 60 * 1000)) {
+      return NextResponse.json({ success: false, message: 'Too many OTP requests. Please wait 15 minutes.' }, { status: 429 });
+    }
+
     if (!consumeRateLimit(`login_acc_${normIdentifier}`, 5, 15 * 60 * 1000)) {
       logSecurityEvent({ eventType: "login_acc_bruteforce", details: { identifier: normIdentifier }, ip, severity: "warn" });
       return NextResponse.json({ success: false, message: 'Too many failed attempts for this account. Try again in 15 minutes.' }, { status: 429 });
@@ -82,3 +87,4 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: false, message: 'Server error' }, { status: 500 });
   }
 }
+

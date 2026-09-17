@@ -73,7 +73,7 @@ export default function RegisterPage() {
         return;
       }
 
-      router.replace('/dashboard');
+      router.replace('/login?registered=true');
       router.refresh();
     } catch (err) {
       setError('A network error occurred.');
