@@ -166,7 +166,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         .catch(() => {});
   
       // Load real session from server
-      fetch("/api/auth/session", { cache: "no-store" })
+      fetch(`/api/auth/session?admin=${window.location.pathname.startsWith('/hplabs') || window.location.pathname.startsWith('/hp-')}`, { cache: "no-store" })
         .then(res => res.json())
         .then(data => {
           if (data.authenticated && data.user) {

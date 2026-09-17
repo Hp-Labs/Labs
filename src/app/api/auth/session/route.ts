@@ -6,7 +6,7 @@ import { recalculateUserAccess } from "@/lib/services/entitlements";
 import { getDb } from "@/lib/db";
 
 export async function GET(req: NextRequest) {
-  const sessionId = req.cookies.get("hplabs_session_id")?.value;
+  const sessionId = req.cookies.get(new URL(req.url).searchParams.get('admin') === 'true' ? 'hplabs_admin_session' : 'hplabs_session_id')?.value;
 
   if (!sessionId) {
     return NextResponse.json({ authenticated: false }, { status: 401 });
@@ -37,7 +37,7 @@ export async function GET(req: NextRequest) {
   if (freshUser.suspended) {
     destroySession(sessionId);
     const res = NextResponse.json({ authenticated: false, suspended: true }, { status: 403 });
-    res.cookies.delete("hplabs_session_id");
+    res.cookies.delete(new URL(req.url).searchParams.get('admin') === 'true' ? 'hplabs_admin_session' : 'hplabs_session_id');
     return res;
   }
 
@@ -68,18 +68,18 @@ export async function GET(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  const sessionId = req.cookies.get("hplabs_session_id")?.value;
+  const sessionId = req.cookies.get(new URL(req.url).searchParams.get('admin') === 'true' ? 'hplabs_admin_session' : 'hplabs_session_id')?.value;
   if (sessionId) {
     destroySession(sessionId);
   }
 
   const response = NextResponse.json({ success: true });
-  response.cookies.delete("hplabs_session_id");
+  response.cookies.delete(new URL(req.url).searchParams.get('admin') === 'true' ? 'hplabs_admin_session' : 'hplabs_session_id');
   return response;
 }
 
 export async function PATCH(req: NextRequest) {
-  const sessionId = req.cookies.get("hplabs_session_id")?.value;
+  const sessionId = req.cookies.get(new URL(req.url).searchParams.get('admin') === 'true' ? 'hplabs_admin_session' : 'hplabs_session_id')?.value;
   if (!sessionId) {
     return NextResponse.json({ success: false }, { status: 401 });
   }
@@ -90,7 +90,7 @@ export async function PATCH(req: NextRequest) {
   }
 
   const response = NextResponse.json({ success: true });
-  response.cookies.set("hplabs_session_id", sessionId, {
+  response.cookies.set(new URL(req.url).searchParams.get('admin') === 'true' ? 'hplabs_admin_session' : 'hplabs_session_id', sessionId, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: "strict",

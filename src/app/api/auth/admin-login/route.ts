@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
       mfaRequired: !isSuperAdmin 
     });
     
-    res.cookies.set('hplabs_session_id', sessionToken, {
+    res.cookies.set('hplabs_admin_session', sessionToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',

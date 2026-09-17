@@ -6,7 +6,7 @@ import { consumeRateLimit } from '@/lib/services/rateLimiter';
 
 export async function requireAdminAPI(endpointName: string = "unknown"): Promise<any> {
   const cookieStore = await cookies();
-  const sessionId = cookieStore.get('hplabs_session_id')?.value;
+  const sessionId = cookieStore.get('hplabs_admin_session')?.value;
   
   if (!sessionId) {
     return null;

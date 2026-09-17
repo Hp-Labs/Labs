@@ -8,7 +8,7 @@ const SECRET = 'hplabs';
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const cookieStore = await cookies();
-  const sessionId = cookieStore.get('hplabs_session_id')?.value;
+  const sessionId = cookieStore.get('hplabs_admin_session')?.value;
 
   if (!sessionId) {
     redirect("/hplabs");
