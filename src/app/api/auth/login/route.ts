@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
     const normIdentifier = emailOrUsername.trim().toLowerCase();
 
     // Email OTP Rate Limiting (Max 3 OTPs per 15 mins)
-    if (!consumeRateLimit(\otp_gen_\\, 3, 15 * 60 * 1000)) {
+    if (!consumeRateLimit(`otp_gen_${normIdentifier}`, 3, 15 * 60 * 1000)) {
       return NextResponse.json({ success: false, message: 'Too many OTP requests. Please wait 15 minutes.' }, { status: 429 });
     }
 
