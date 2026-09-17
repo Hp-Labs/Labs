@@ -118,14 +118,12 @@ export default function LabPage() {
       if (data.sessionId) setLabSessionId(data.sessionId);
     } catch (e) { console.error(e); }
 
-    setTimeout(() => {
-      // Use centralized target configuration
-      const ip = TARGET_CONFIG.ip;
-      setLabIp(ip);
-      setLabActive(true);
-      setLabTimer(4 * 3600); // 4 hours
-      setActivating(false);
-    }, 1000);
+    // Instant activation (no timeout)
+    const ip = TARGET_CONFIG.ip;
+    setLabIp(ip);
+    setLabActive(true);
+    setLabTimer(4 * 3600); // 4 hours
+    setActivating(false);
   };
 
   const logMeaningfulActivity = useCallback(() => {
