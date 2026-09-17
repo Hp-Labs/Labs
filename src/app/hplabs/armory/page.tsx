@@ -2,7 +2,7 @@
 
 // ============================================================
 // HP Labs  Admin: Vulnerability Intelligence Pipeline
-// URL: /hp-45641c95fa7157d2/vuln-pipeline
+// URL: /hplabs/armory
 // INTERNAL USE ONLY  Not linked from user-facing nav
 // Guard: admin username or @hplabs.io email
 //

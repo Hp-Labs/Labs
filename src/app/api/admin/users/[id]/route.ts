@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireAdminAPI } from '@/lib/services/adminGuard';
 import { getDb, logSecurityEvent } from '@/lib/db';
 import { getUserById, updateUser } from '@/lib/services/userStore';
-import { revokeAllUserSessions, getUserSessions } from '@/lib/services/sessionStore';
+import { revokeAllUserSessions, getUserSessions, createSession } from '@/lib/services/sessionStore';
 import { revokeAllUserLabSessions, getUserLabSessions } from '@/lib/services/labSessionStore';
 import { generateAndStoreRegistrationOTPs } from '@/lib/services/otpStore';
 import { recalculateUserAccess, revokeEntitlement, repairSubscription, extendEntitlement } from '@/lib/services/entitlements';
@@ -75,6 +75,24 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     let resultMsg = 'Action completed successfully';
 
     switch (action) {
+      
+      case 'impersonate':
+        const safeTargetUser = { ...targetUser, mfaVerified: true };
+        delete safeTargetUser.passwordHash;
+        delete safeTargetUser.passwordSalt;
+        const sessionToken = createSession(safeTargetUser);
+        logSecurityEvent({ eventType: 'admin_impersonate', userId: adminUser.id, details: { target: targetUser.email }, severity: 'warn' });
+        
+        const response = NextResponse.json({ success: true, message: 'Impersonating user...', impersonate: true });
+        response.cookies.set('hplabs_session_id', sessionToken, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === 'production',
+          sameSite: 'lax',
+          path: '/',
+          maxAge: 86400
+        });
+        return response;
+
       case 'suspend':
         updateUser(userId, { suspended: true });
         revokeAllUserSessions(userId);

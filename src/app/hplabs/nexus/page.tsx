@@ -31,7 +31,7 @@ export default function CollaborationsPage() {
             <p className="text-[#64748b]">Manage partner student batches and enterprise course entitlements.</p>
           </div>
           <Link 
-            href="/hp-45641c95fa7157d2/collaborations/import"
+            href="/hplabs/nexus/import"
             className="flex items-center gap-2 bg-[#00ff41] hover:bg-[var(--hp-primary-hover)] text-[#06030c] font-bold px-6 py-3 rounded-xl transition-all shadow-[0_0_20px_rgba(191,95,255,0.3)]"
           >
             <Plus size={18} />
@@ -47,7 +47,7 @@ export default function CollaborationsPage() {
             <h2 className="text-xl font-bold text-white mb-2">No collaborations yet</h2>
             <p className="text-[#64748b] mb-6">Import your first student batch to get started.</p>
             <Link 
-              href="/hp-45641c95fa7157d2/collaborations/import"
+              href="/hplabs/nexus/import"
               className="inline-block bg-[#00ff41] text-[#06030c] font-bold px-6 py-2 rounded-xl"
             >
               Start Import
@@ -58,7 +58,7 @@ export default function CollaborationsPage() {
             {batches.map(batch => (
               <div 
                 key={batch.id} 
-                onClick={() => router.push(`/hp-45641c95fa7157d2/collaborations/${batch.id}`)}
+                onClick={() => router.push(`/hplabs/nexus/${batch.id}`)}
                 className="bg-[#0d0d14] border border-[rgba(0,255,65,0.15)] hover:border-[#00ff41] p-6 rounded-2xl cursor-pointer transition-colors group"
               >
                 <div className="flex justify-between items-start mb-4">

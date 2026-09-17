@@ -67,7 +67,7 @@ export default function BatchDetailsPage({ params }: { params: Promise<{ id: str
         
         <div className="flex justify-between items-start mb-8">
           <div className="flex items-center gap-4">
-            <Link href="/hp-45641c95fa7157d2/collaborations" className="p-2 hover:bg-[#0d0d14] rounded-lg text-[#64748b] transition-colors"><ArrowLeft size={20}/></Link>
+            <Link href="/hplabs/nexus" className="p-2 hover:bg-[#0d0d14] rounded-lg text-[#64748b] transition-colors"><ArrowLeft size={20}/></Link>
             <div>
               <h1 className="text-3xl font-bold text-white mb-2">{batch.organization} <span className="text-[#64748b] font-normal text-xl">/ {batch.courseName}</span></h1>
               <div className="flex items-center gap-4 text-sm text-[#64748b]">
@@ -157,7 +157,7 @@ export default function BatchDetailsPage({ params }: { params: Promise<{ id: str
                     )}
                     <td className="p-4">
                       {student.userId ? (
-                        <Link href={`/hp-45641c95fa7157d2/users/${student.userId}`} className="font-mono text-xs text-[#00ff41] hover:underline">
+                        <Link href={`/hplabs/shadow/${student.userId}`} className="font-mono text-xs text-[#00ff41] hover:underline">
                           {student.userId.substring(0, 13)}...
                         </Link>
                       ) : (

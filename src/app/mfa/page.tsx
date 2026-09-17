@@ -30,7 +30,7 @@ export default function MFAPage() {
       }
 
       if (data.user?.isAdmin) {
-        router.replace("/hp-45641c95fa7157d2/users");
+        router.replace("/hplabs/shadow");
       } else {
         router.replace("/dashboard");
       }

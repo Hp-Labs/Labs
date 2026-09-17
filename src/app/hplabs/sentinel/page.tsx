@@ -105,7 +105,7 @@ export default function DetectorAdminPage() {
                     <td className="px-6 py-4">
                       <div className="text-xs">
                         {ev.email ? (
-                          <Link href={`/hp-45641c95fa7157d2/users/${ev.user_id}`} className="text-blue-400 hover:underline">
+                          <Link href={`/hplabs/shadow/${ev.user_id}`} className="text-blue-400 hover:underline">
                             {ev.email}
                           </Link>
                         ) : (

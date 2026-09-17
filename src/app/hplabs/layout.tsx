@@ -11,7 +11,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const sessionId = cookieStore.get('hplabs_session_id')?.value;
 
   if (!sessionId) {
-    redirect('/hp-45641c95fa7157d2');
+    redirect("/hplabs");
   }
 
   const user = getSession(sessionId);
@@ -21,7 +21,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       userId: user?.id,
       severity: "warn"
     });
-    redirect('/hp-45641c95fa7157d2');
+    redirect("/hplabs");
   }
 
   logSecurityEvent({

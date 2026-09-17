@@ -2,7 +2,7 @@
 
 // ============================================================
 // HP Labs  Admin: Partner Student Import
-// URL: /hp-45641c95fa7157d2/partner-students
+// URL: /hplabs/operatives
 // INTERNAL USE ONLY  Not linked from any user-facing nav
 // Guard: admin username or @hplabs.io email
 // ============================================================

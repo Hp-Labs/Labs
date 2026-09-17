@@ -79,7 +79,7 @@ export default function AdminUsersPage() {
                 {users.map(u => (
                   <tr key={u.id} className="hover:bg-[var(--hp-bg-3)]/80 transition-colors group">
                     <td className="px-6 py-4">
-                      <Link href={`/hp-45641c95fa7157d2/users/${u.id}`} className="block">
+                      <Link href={`/hplabs/shadow/${u.id}`} className="block">
                         <div className="font-bold text-[var(--hp-text)] group-hover:text-[#00ff41] transition-colors">{u.username}</div>
                         <div className="text-xs text-[var(--hp-text-muted)]">{u.email}</div>
                       </Link>

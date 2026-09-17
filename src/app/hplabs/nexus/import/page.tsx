@@ -129,7 +129,7 @@ export default function ImportBatchPage() {
           XLSX.writeFile(wb, `${organization}_Secure_Coupons.xlsx`);
           alert("Coupons generated! The secure file has been downloaded. KEEP THIS SAFE - the full codes cannot be retrieved again.");
         }
-        router.push(`/hp-45641c95fa7157d2/collaborations/${data.batchId}`);
+        router.push(`/hplabs/nexus/${data.batchId}`);
       } else {
         setError(data.error || "Failed to import batch");
         setIsSubmitting(false);

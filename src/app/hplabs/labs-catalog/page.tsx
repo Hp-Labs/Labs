@@ -18,9 +18,9 @@ export default function AdminLabsCatalogPage() {
       <div className="pt-24 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-xs font-mono text-[var(--hp-text-muted)] mb-8">
-          <Link href="/hp-45641c95fa7157d2" className="hover:text-[var(--hp-primary)] transition-colors">Admin Console</Link>
+          <Link href="/hplabs" className="hover:text-[var(--hp-primary)] transition-colors">Admin Console</Link>
           <ChevronRight size={12} />
-          <Link href="/hp-45641c95fa7157d2/labs-catalog" className="hover:text-[var(--hp-primary)] transition-colors">Labs Catalog</Link>
+          <Link href="/hplabs/labs-catalog" className="hover:text-[var(--hp-primary)] transition-colors">Labs Catalog</Link>
           <ChevronRight size={12} />
           <span className="text-[var(--hp-primary)]">Pentesting</span>
         </div>

@@ -73,7 +73,7 @@ export default function AdminUserDetailPage() {
             </h1>
             <p className="text-sm text-gray-500 mt-1">ID: {user.id}</p>
           </div>
-          <button onClick={() => router.push('/hp-45641c95fa7157d2/users')} className="px-4 py-2 bg-white/5 hover:bg-white/10 rounded-lg text-sm border border-white/10 transition-colors">
+          <button onClick={() => router.push('/hplabs/shadow')} className="px-4 py-2 bg-white/5 hover:bg-white/10 rounded-lg text-sm border border-white/10 transition-colors">
             Back to Users
           </button>
         </div>
@@ -129,6 +129,36 @@ export default function AdminUserDetailPage() {
                 </div>
               ) : (
                 <div className="space-y-3">
+
+                  <button 
+                    disabled={actionLoading}
+                    onClick={async () => {
+                      if (!confirm('Are you sure you want to login as ' + user.username + '? This will replace your current session!')) return;
+                      setActionLoading(true);
+                      setMessage('');
+                      try {
+                        const res = await fetch(`/api/admin/users/${user.id}`, {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ action: 'impersonate' })
+                        });
+                        const json = await res.json();
+                        if (json.impersonate) {
+                           window.location.href = '/dashboard';
+                        } else {
+                           setMessage(json.message);
+                           setActionLoading(false);
+                        }
+                      } catch (e) {
+                        setMessage('Network error during action');
+                        setActionLoading(false);
+                      }
+                    }}
+                    className="w-full py-2 px-4 rounded-lg text-sm bg-purple-500/20 text-purple-400 hover:bg-purple-500/30 border border-purple-500/30 transition-colors flex items-center justify-center gap-2 mb-3 font-bold"
+                  >
+                    <Play className="w-4 h-4" /> Impersonate (Login As)
+                  </button>
+
                   <button 
                     disabled={actionLoading}
                     onClick={() => performAction(user.suspended ? 'unsuspend' : 'suspend')}
@@ -158,6 +188,25 @@ export default function AdminUserDetailPage() {
                       <Zap className="w-4 h-4" /> God Mode Controls
                     </p>
                     <div className="grid grid-cols-2 gap-2">
+
+                      <button 
+                        disabled={actionLoading}
+                        onClick={() => performAction('add_xp', { xp: 1000 })}
+                        className="w-full py-2 px-2 rounded-lg text-xs bg-amber-500/20 text-amber-400 hover:bg-amber-500/30 border border-amber-500/30 transition-colors flex items-center justify-center gap-1"
+                      >
+                        <Zap className="w-3 h-3" /> Add 1000 XP
+                      </button>
+                      <button 
+                        disabled={actionLoading}
+                        onClick={() => {
+                          const val = prompt('Enter custom XP amount:');
+                          if(val && !isNaN(parseInt(val))) performAction('add_xp', { xp: parseInt(val) });
+                        }}
+                        className="w-full py-2 px-2 rounded-lg text-xs bg-amber-500/20 text-amber-400 hover:bg-amber-500/30 border border-amber-500/30 transition-colors flex items-center justify-center gap-1"
+                      >
+                        <Zap className="w-3 h-3" /> Custom XP
+                      </button>
+
                       
                       <button 
                         disabled={actionLoading}
