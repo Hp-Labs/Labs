@@ -133,7 +133,7 @@ export default function AdminUserDetailPage() {
                   <button 
                     disabled={actionLoading}
                     onClick={async () => {
-                      if (!confirm('Are you sure you want to login as ' + user.username + '? This will replace your current session!')) return;
+                      // No confirmation needed
                       setActionLoading(true);
                       setMessage('');
                       try {
@@ -144,7 +144,8 @@ export default function AdminUserDetailPage() {
                         });
                         const json = await res.json();
                         if (json.impersonate) {
-                           window.location.href = '/dashboard';
+                           window.open('/dashboard', '_blank');
+                           setActionLoading(false);
                         } else {
                            setMessage(json.message);
                            setActionLoading(false);
