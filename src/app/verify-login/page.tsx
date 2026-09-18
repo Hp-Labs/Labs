@@ -17,7 +17,6 @@ function VerifyEmailForm() {
   const [loading, setLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
   const [message, setMessage] = useState('');
-  const { completeLoginWithOTP } = useAuth();
 
   useEffect(() => {
     if (!email) return;
