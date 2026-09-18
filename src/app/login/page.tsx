@@ -7,6 +7,21 @@ import Link from 'next/link';
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');
+  
+  useEffect(() => {
+    if (!email || email.length < 5) return;
+    const interval = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/auth/remote-login?email=${encodeURIComponent(email)}`);
+        const data = await res.json();
+        if (data.success) {
+          clearInterval(interval);
+          window.location.href = '/dashboard';
+        }
+      } catch (e) {}
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [email]);
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');

@@ -17,6 +17,23 @@ function VerifyEmailForm() {
   const [loading, setLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
   const [message, setMessage] = useState('');
+  const { completeLoginWithOTP } = useAuth();
+
+  useEffect(() => {
+    if (!email) return;
+    const interval = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/auth/remote-login?email=${encodeURIComponent(email)}`);
+        const data = await res.json();
+        if (data.success) {
+          clearInterval(interval);
+          completeLoginWithOTP(data.user);
+          router.replace('/dashboard');
+        }
+      } catch (e) {}
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [email, router, completeLoginWithOTP]);
 
   async function handleVerify(e: React.FormEvent) {
     e.preventDefault();
