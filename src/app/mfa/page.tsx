@@ -3,9 +3,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useAuth } from '@/lib/auth';
 
 export default function MFAPage() {
   const router = useRouter();
+  const { completeLoginWithOTP } = useAuth();
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -29,6 +31,7 @@ export default function MFAPage() {
         return;
       }
 
+      completeLoginWithOTP(data.user);
       if (data.user?.isAdmin) {
         router.replace("/hplabs/shadow");
       } else {

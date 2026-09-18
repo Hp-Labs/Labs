@@ -3,9 +3,11 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { useAuth } from '@/lib/auth';
 
 function VerifyEmailForm() {
   const router = useRouter();
+  const { completeLoginWithOTP } = useAuth();
   const searchParams = useSearchParams();
   const emailParam = searchParams.get('email') || '';
 
@@ -35,6 +37,7 @@ function VerifyEmailForm() {
         setLoading(false);
         return;
       }
+      completeLoginWithOTP(data.user);
 
       router.replace('/dashboard');
       router.refresh();
