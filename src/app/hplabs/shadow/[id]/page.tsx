@@ -267,29 +267,30 @@ export default function AdminUserDetailPage() {
                     <RefreshCw className="w-4 h-4" /> Repair Lab Access (Clear Stuck)
                   </button>
 
-                  <div className="pt-4 border-t border-white/10 space-y-3">
-                    <p className="text-xs text-gray-500 uppercase tracking-wider font-semibold">Account Recovery</p>
-                    <button 
-                      disabled={actionLoading}
-                      onClick={() => performAction('resend_verification')}
-                      className="w-full py-2 px-4 rounded-lg text-sm bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 border border-blue-500/30 transition-colors flex items-center justify-center gap-2"
-                    >
-                      <RefreshCw className="w-4 h-4" /> Resend Verification Email
-                    </button>
-                    <button 
-                      disabled={actionLoading}
-                      onClick={() => performAction('reset_account_state')}
-                      className="w-full py-2 px-4 rounded-lg text-sm bg-red-500/20 text-red-400 hover:bg-red-500/30 border border-red-500/30 transition-colors flex items-center justify-center gap-2"
-                    >
-                      <AlertTriangle className="w-4 h-4" /> Reset MFA & Verification State
-                    </button>
-                  </div>
-
                                     <div className="pt-4 border-t border-white/10 space-y-3">
                     <p className="text-xs text-amber-500 uppercase tracking-wider font-semibold flex items-center gap-2">
                       <Zap className="w-4 h-4" /> God Mode Controls
                     </p>
                     <div className="grid grid-cols-2 gap-2">
+
+                      <button 
+                        disabled={actionLoading}
+                        onClick={() => performAction('add_xp', { xp: 1000 })}
+                        className="w-full py-2 px-2 rounded-lg text-xs bg-amber-500/20 text-amber-400 hover:bg-amber-500/30 border border-amber-500/30 transition-colors flex items-center justify-center gap-1"
+                      >
+                        <Zap className="w-3 h-3" /> Add 1000 XP
+                      </button>
+                      <button 
+                        disabled={actionLoading}
+                        onClick={() => {
+                          const val = prompt('Enter custom XP amount:');
+                          if(val && !isNaN(parseInt(val))) performAction('add_xp', { xp: parseInt(val) });
+                        }}
+                        className="w-full py-2 px-2 rounded-lg text-xs bg-amber-500/20 text-amber-400 hover:bg-amber-500/30 border border-amber-500/30 transition-colors flex items-center justify-center gap-1"
+                      >
+                        <Zap className="w-3 h-3" /> Custom XP
+                      </button>
+
                       
                       <button 
                         disabled={actionLoading}
@@ -323,6 +324,24 @@ export default function AdminUserDetailPage() {
                       </button>
                     </div>
                   </div>
+                  <div className="pt-4 border-t border-white/10 space-y-3">
+                    <p className="text-xs text-gray-500 uppercase tracking-wider font-semibold">Account Recovery</p>
+                    <button 
+                      disabled={actionLoading}
+                      onClick={() => performAction('resend_verification')}
+                      className="w-full py-2 px-4 rounded-lg text-sm bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 border border-blue-500/30 transition-colors flex items-center justify-center gap-2"
+                    >
+                      <RefreshCw className="w-4 h-4" /> Resend Verification Email
+                    </button>
+                    <button 
+                      disabled={actionLoading}
+                      onClick={() => performAction('reset_account_state')}
+                      className="w-full py-2 px-4 rounded-lg text-sm bg-red-500/20 text-red-400 hover:bg-red-500/30 border border-red-500/30 transition-colors flex items-center justify-center gap-2"
+                    >
+                      <AlertTriangle className="w-4 h-4" /> Reset MFA & Verification State
+                    </button>
+                  </div>
+
                   <div className="pt-4 border-t border-white/10 space-y-3">
                     <p className="text-xs text-gray-500 uppercase tracking-wider font-semibold">Entitlements & Subscriptions</p>
                     <div className="grid grid-cols-2 gap-2">
