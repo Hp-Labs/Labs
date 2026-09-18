@@ -152,9 +152,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         
         const shiftDb = getDb();
         shiftDb.prepare(`
-          INSERT INTO entitlements (id, user_id, plan, source, status, activated_at, expires_at)
-          VALUES (?, ?, ?, 'PAYMENT', 'ACTIVE', ?, ?)
-        `).run('man_' + Date.now(), userId, newPlan, Date.now(), newExp);
+          INSERT INTO entitlements (id, user_id, plan, source, status, activated_at, expires_at, created_at, duration_months)\n          VALUES (?, ?, ?, 'PAYMENT', 'ACTIVE', ?, ?, ?, ?)
+        `).run('man_' + Date.now(), userId, newPlan, Date.now(), newExp, Date.now(), months);
         
         recalculateUserAccess(userId);
         resultMsg = 'Shifted subscription to ' + newPlan + ' for ' + months + ' months';

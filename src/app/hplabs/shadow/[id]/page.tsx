@@ -308,6 +308,7 @@ export default function AdminUserDetailPage() {
                       </select>
                       <select id="months-select" className="bg-black/50 border border-white/20 rounded p-1 text-xs text-white w-20">
                         <option value="1">1 Mo</option>
+                        <option value="3">3 Mo</option>
                         <option value="6">6 Mo</option>
                         <option value="12">12 Mo</option>
                       </select>
