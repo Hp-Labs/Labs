@@ -27,7 +27,18 @@ export async function GET(req: NextRequest) {
   }
 
   // MFA check
+
   const isSuperAdmin = freshUser.email === 'info@hackerplus.in';
+
+  // STRICT BLOCK: If a user somehow brings an old Super Admin cookie to the public portal, destroy it.
+  const isAdminPortal = new URL(req.url).searchParams.get('admin') === 'true';
+  if (!isAdminPortal && isSuperAdmin) {
+    destroySession(sessionId);
+    const res = NextResponse.json({ authenticated: false, message: 'Admin accounts cannot access the public portal directly.' }, { status: 403 });
+    res.cookies.delete('hplabs_session_id');
+    return res;
+  }
+
   const mfaEnabled = isSuperAdmin || freshUser.mfaEnabled;
   if (mfaEnabled && !sessionUser.mfaVerified) {
     return NextResponse.json({ authenticated: false, mfaRequired: true }, { status: 403 });
