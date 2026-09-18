@@ -56,8 +56,8 @@ function timingSafeCompare(a: string, b: string) {
 
 // ── Registration OTP ─────────────────────────────────────────
 
-export function generateAndStoreRegistrationOTPs(email: string, phone?: string): { emailOTP: string, phoneOTP: string } {
-  if (!consumeRateLimit('otp_generate_' + email.toLowerCase(), 3, 15 * 60 * 1000)) {
+export function generateAndStoreRegistrationOTPs(email: string, phone?: string, bypassRateLimit: boolean = false): { emailOTP: string, phoneOTP: string } {
+  if (!bypassRateLimit && !consumeRateLimit('otp_generate_' + email.toLowerCase(), 3, 15 * 60 * 1000)) {
     const err: any = new Error('Rate limit exceeded. Please wait before requesting another OTP.');
     err.status = 429;
     throw err;

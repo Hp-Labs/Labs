@@ -160,24 +160,86 @@ export default function AdminUserDetailPage() {
                     <Play className="w-4 h-4" /> Impersonate (Login As)
                   </button>
 
+<div className="grid grid-cols-2 gap-2 mb-3">
+                    <button 
+                      disabled={actionLoading}
+                      onClick={async () => {
+                        setActionLoading(true);
+                        setMessage('');
+                        try {
+                          const res = await fetch(`/api/admin/users/${user.id}/otp`, { 
+                            method: 'POST', 
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ action: 'login' }) 
+                          });
+                          const json = await res.json();
+                          if (json.success) {
+                            alert(`LOGIN OTP: ${json.otp}`);
+                            setMessage(json.message);
+                          } else {
+                            setMessage(json.message || 'Error generating OTP');
+                          }
+                        } catch (e) {
+                          setMessage('Network error');
+                        }
+                        setActionLoading(false);
+                      }}
+                      className="w-full py-2 px-3 rounded-lg text-sm bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 border border-blue-500/30 transition-colors flex flex-col items-center justify-center gap-1 font-bold"
+                    >
+                      <Zap className="w-4 h-4" /> Send Login OTP
+                    </button>
+
+                    <button 
+                      disabled={actionLoading}
+                      onClick={async () => {
+                        setActionLoading(true);
+                        setMessage('');
+                        try {
+                          const res = await fetch(`/api/admin/users/${user.id}/otp`, { 
+                            method: 'POST', 
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ action: 'register' }) 
+                          });
+                          const json = await res.json();
+                          if (json.success) {
+                            alert(`REGISTER OTP: ${json.otp}`);
+                            setMessage(json.message);
+                          } else {
+                            setMessage(json.message || 'Error generating OTP');
+                          }
+                        } catch (e) {
+                          setMessage('Network error');
+                        }
+                        setActionLoading(false);
+                      }}
+                      className="w-full py-2 px-3 rounded-lg text-sm bg-teal-500/20 text-teal-400 hover:bg-teal-500/30 border border-teal-500/30 transition-colors flex flex-col items-center justify-center gap-1 font-bold"
+                    >
+                      <Zap className="w-4 h-4" /> Send Register OTP
+                    </button>
+                  </div>
+
                   <button 
                     disabled={actionLoading}
                     onClick={async () => {
-                      if (!confirm('Send a fresh Login OTP and reset rate limits for this user?')) return;
+                      if (!confirm('Are you sure you want to completely wipe the rate limits and lockouts for this user?')) return;
                       setActionLoading(true);
                       setMessage('');
                       try {
-                        const res = await fetch(`/api/admin/users/${user.id}/send-otp`, { method: 'POST' });
+                        const res = await fetch(`/api/admin/users/${user.id}/otp`, { 
+                          method: 'POST', 
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ action: 'reset' }) 
+                        });
                         const json = await res.json();
-                        setMessage(json.message || 'OTP sent successfully');
+                        setMessage(json.message || 'Limits reset successfully');
                       } catch (e) {
                         setMessage('Network error');
                       }
                       setActionLoading(false);
                     }}
-                    className="w-full py-2 px-4 rounded-lg text-sm bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 border border-blue-500/30 transition-colors flex items-center justify-center gap-2 mb-3 font-bold"
+                    className="w-full py-2 px-4 rounded-lg text-sm bg-orange-500/20 text-orange-400 hover:bg-orange-500/30 border border-orange-500/30 transition-colors flex items-center justify-center gap-2 mb-3 font-bold"
                   >
-                    <Zap className="w-4 h-4" /> Send Login OTP & Reset Limits
+                    <RefreshCw className="w-4 h-4" /> Reset Rate Limits
                   </button>
 
 
