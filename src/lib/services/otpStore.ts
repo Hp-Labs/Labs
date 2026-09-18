@@ -23,8 +23,15 @@ const MAX_ATTEMPTS = 5;
 function pruneExpiredOTPs() {
   try {
     const db = getDb();
-    db.prepare("DELETE FROM otp_store WHERE expires_at < ?").run(Date.now());
-  } catch {}
+    const now = Date.now();
+    db.prepare("DELETE FROM otp_store WHERE expires_at < ?").run(now);
+    
+    // Safety net: Delete any unverified 'Hold' accounts older than 1 hour
+    const oneHourAgo = now - 60 * 60 * 1000;
+    db.prepare("DELETE FROM users WHERE email_verified = 0 AND created_at < ?").run(oneHourAgo);
+  } catch (e) {
+    console.error('Error pruning OTPs or Hold accounts:', e);
+  }
 }
 
 function generateSecureAlphanumericOTP(length = 8) {

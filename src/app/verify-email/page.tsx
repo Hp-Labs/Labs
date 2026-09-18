@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, Suspense, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 
@@ -15,6 +15,29 @@ function VerifyEmailForm() {
   const [loading, setLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
   const [message, setMessage] = useState('');
+
+  const isVerifiedRef = useRef(false);
+
+  useEffect(() => {
+    if (!email) return;
+    
+    const handleUnload = () => {
+      if (!isVerifiedRef.current) {
+        navigator.sendBeacon('/api/auth/register/cancel', JSON.stringify({ email }));
+      }
+    };
+    
+    window.addEventListener('beforeunload', handleUnload);
+    
+    return () => {
+      window.removeEventListener('beforeunload', handleUnload);
+      // If component unmounts (e.g. they click Back or a link to Home) and they aren't verified
+      if (!isVerifiedRef.current) {
+        navigator.sendBeacon('/api/auth/register/cancel', JSON.stringify({ email }));
+      }
+    };
+  }, [email]);
+
 
   async function handleVerify(e: React.FormEvent) {
     e.preventDefault();
@@ -36,6 +59,7 @@ function VerifyEmailForm() {
         return;
       }
 
+      isVerifiedRef.current = true;
       router.replace('/dashboard');
       router.refresh();
     } catch (err) {
