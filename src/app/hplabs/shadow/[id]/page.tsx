@@ -325,6 +325,13 @@ export default function AdminUserDetailPage() {
                       </button>
                     </div>
                   </div>
+                    <button 
+                      disabled={actionLoading}
+                      onClick={() => performAction('revoke_entitlement')}
+                      className="w-full mt-2 py-2 px-3 rounded-lg text-xs bg-red-500/20 text-red-400 hover:bg-red-500/30 border border-red-500/30 transition-colors font-bold flex items-center justify-center gap-1"
+                    >
+                      <Ban className="w-3 h-3" /> Revoke Subscription (Set to FREE)
+                    </button>
                   <div className="pt-4 border-t border-white/10 space-y-3">
                     <p className="text-xs text-gray-500 uppercase tracking-wider font-semibold">Account Recovery</p>
                     <button 
