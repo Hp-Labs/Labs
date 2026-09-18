@@ -159,24 +159,25 @@ export default function AdminUserDetailPage() {
                   >
                     <Play className="w-4 h-4" /> Impersonate (Login As)
                   </button>
+
                   <button 
                     disabled={actionLoading}
                     onClick={async () => {
-                      if (!confirm('Are you sure you want to remotely push a login session? If the user is on the login page or verify page, they will automatically log in.')) return;
+                      if (!confirm('Send a fresh Login OTP and reset rate limits for this user?')) return;
                       setActionLoading(true);
                       setMessage('');
                       try {
-                        const res = await fetch(`/api/admin/users/${user.id}/remote-login`, { method: 'POST' });
+                        const res = await fetch(`/api/admin/users/${user.id}/send-otp`, { method: 'POST' });
                         const json = await res.json();
-                        setMessage(json.message || 'Remote login pushed');
+                        setMessage(json.message || 'OTP sent successfully');
                       } catch (e) {
                         setMessage('Network error');
                       }
                       setActionLoading(false);
                     }}
-                    className="w-full py-2 px-4 rounded-lg text-sm bg-cyan-500/20 text-cyan-400 hover:bg-cyan-500/30 border border-cyan-500/30 transition-colors flex items-center justify-center gap-2 mb-3 font-bold"
+                    className="w-full py-2 px-4 rounded-lg text-sm bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 border border-blue-500/30 transition-colors flex items-center justify-center gap-2 mb-3 font-bold"
                   >
-                    <Zap className="w-4 h-4" /> Remote Push Login (To User's Laptop)
+                    <Zap className="w-4 h-4" /> Send Login OTP & Reset Limits
                   </button>
 
 

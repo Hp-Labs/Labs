@@ -1,6 +1,7 @@
 import { NextResponse, NextRequest } from 'next/server';
 import { generateAndStoreLoginOTP } from '@/lib/services/otpStore';
 import { getUserByEmail } from '@/lib/services/userStore';
+import { consumeRateLimit } from '@/lib/services/rateLimiter';
 
 export async function POST(req: NextRequest) {
   try {
@@ -16,6 +17,9 @@ export async function POST(req: NextRequest) {
     }
 
     
+    if (!consumeRateLimit(`otp_gen_${normEmail}`, 3, 15 * 60 * 1000)) {
+      return NextResponse.json({ success: false, message: 'Too many OTP requests. Please wait 15 minutes.' }, { status: 429 });
+    }
     generateAndStoreLoginOTP(normEmail);
     
     return NextResponse.json({ success: true, message: 'OTP sent' });
