@@ -4,11 +4,12 @@ import { requireAdminAPI } from '@/lib/services/adminGuard';
 import { getUserById } from '@/lib/services/userStore';
 import { createSession } from '@/lib/services/sessionStore';
 
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const adminUser = requireAdminAPI("user_management");
   if (!adminUser) return NextResponse.json({ success: false }, { status: 403 });
 
-  const targetUser = getUserById(params.id);
+  const targetUser = getUserById(id);
   if (!targetUser) return NextResponse.json({ success: false });
 
   const safeTargetUser = { ...targetUser, mfaVerified: true };
