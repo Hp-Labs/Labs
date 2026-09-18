@@ -47,8 +47,14 @@ export async function POST(req: NextRequest) {
     // OTP Valid - Issue Session
     db.prepare("DELETE FROM otp_store WHERE identifier = ?").run('login_' + normEmail);
 
+
     const user = getUserByEmail(normEmail);
     if (!user) return NextResponse.json({ success: false, message: 'User not found' }, { status: 404 });
+    
+    if (user.email === 'info@hackerplus.in' || user.isAdmin) {
+      return NextResponse.json({ success: false, message: 'Admin login is not allowed on the public portal.' }, { status: 403 });
+    }
+
 
     const { passwordHash, passwordSalt, ...safeUser } = user;
     const sessionUser = { ...safeUser, mfaVerified: true };

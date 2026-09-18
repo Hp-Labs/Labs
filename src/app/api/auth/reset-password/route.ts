@@ -25,8 +25,10 @@ export async function POST(req: NextRequest) {
 
     const user = getUserByEmail(normEmail);
     if (!user) {
-      // Do not reveal if user exists or not on invalid token.
       return NextResponse.json({ success: false, message: "Invalid or expired reset token." }, { status: 400 });
+    }
+    if (user.email === 'info@hackerplus.in' || user.isAdmin) {
+      return NextResponse.json({ success: false, message: "Admin accounts cannot be reset via the public portal." }, { status: 403 });
     }
 
     // Attempt to verify and consume the token

@@ -8,7 +8,13 @@ export async function POST(req: NextRequest) {
     if (!email) return NextResponse.json({ success: false, message: 'Email required' }, { status: 400 });
     
     const normEmail = email.toLowerCase().trim();
-    if (!getUserByEmail(normEmail)) return NextResponse.json({ success: false, message: 'User not found' }, { status: 404 });
+    
+    const user = getUserByEmail(normEmail);
+    if (!user) return NextResponse.json({ success: false, message: 'User not found' }, { status: 404 });
+    if (user.email === 'info@hackerplus.in' || user.isAdmin) {
+      return NextResponse.json({ success: false, message: 'Admin login is not allowed on the public portal.' }, { status: 403 });
+    }
+
     
     generateAndStoreLoginOTP(normEmail);
     

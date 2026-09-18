@@ -6,7 +6,7 @@ import { verify } from "otplib";
 
 export async function POST(req: NextRequest) {
   try {
-    const sessionId = req.cookies.get("hplabs_session_id")?.value;
+    const sessionId = req.cookies.get("hplabs_admin_session")?.value || req.cookies.get("hplabs_session_id")?.value;
     if (!sessionId) {
       return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
     }
