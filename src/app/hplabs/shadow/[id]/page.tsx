@@ -267,63 +267,6 @@ export default function AdminUserDetailPage() {
                     <RefreshCw className="w-4 h-4" /> Repair Lab Access (Clear Stuck)
                   </button>
 
-                                    <div className="pt-4 border-t border-white/10 space-y-3">
-                    <p className="text-xs text-amber-500 uppercase tracking-wider font-semibold flex items-center gap-2">
-                      <Zap className="w-4 h-4" /> God Mode Controls
-                    </p>
-                    <div className="grid grid-cols-2 gap-2">
-
-                      <button 
-                        disabled={actionLoading}
-                        onClick={() => performAction('add_xp', { xp: 1000 })}
-                        className="w-full py-2 px-2 rounded-lg text-xs bg-amber-500/20 text-amber-400 hover:bg-amber-500/30 border border-amber-500/30 transition-colors flex items-center justify-center gap-1"
-                      >
-                        <Zap className="w-3 h-3" /> Add 1000 XP
-                      </button>
-                      <button 
-                        disabled={actionLoading}
-                        onClick={() => {
-                          const val = prompt('Enter custom XP amount:');
-                          if(val && !isNaN(parseInt(val))) performAction('add_xp', { xp: parseInt(val) });
-                        }}
-                        className="w-full py-2 px-2 rounded-lg text-xs bg-amber-500/20 text-amber-400 hover:bg-amber-500/30 border border-amber-500/30 transition-colors flex items-center justify-center gap-1"
-                      >
-                        <Zap className="w-3 h-3" /> Custom XP
-                      </button>
-
-                      
-                      <button 
-                        disabled={actionLoading}
-                        onClick={() => performAction('add_xp', { xp: 5000 })}
-                        className="w-full py-2 px-2 rounded-lg text-xs bg-amber-500/20 text-amber-400 hover:bg-amber-500/30 border border-amber-500/30 transition-colors flex items-center justify-center gap-1"
-                      >
-                        <Zap className="w-3 h-3" /> Add 5000 XP
-                      </button>
-                    </div>
-                    <div className="flex gap-2">
-                      <select id="plan-select" className="bg-black/50 border border-white/20 rounded p-1 text-xs text-white flex-1">
-                        <option value="PREMIUM">Premium Plan</option>
-                        <option value="INTERMEDIATE">Intermediate Plan</option>
-                        <option value="BASIC">Basic Plan</option>
-                      </select>
-                      <select id="months-select" className="bg-black/50 border border-white/20 rounded p-1 text-xs text-white w-20">
-                        <option value="1">1 Mo</option>
-                        <option value="6">6 Mo</option>
-                        <option value="12">12 Mo</option>
-                      </select>
-                      <button 
-                        disabled={actionLoading}
-                        onClick={() => {
-                          const p = (document.getElementById('plan-select') as HTMLSelectElement).value;
-                          const m = parseInt((document.getElementById('months-select') as HTMLSelectElement).value);
-                          performAction('shift_subscription', { plan: p, months: m });
-                        }}
-                        className="py-2 px-3 rounded-lg text-xs bg-amber-500/20 text-amber-400 hover:bg-amber-500/30 border border-amber-500/30 transition-colors font-bold whitespace-nowrap"
-                      >
-                        Shift Sub
-                      </button>
-                    </div>
-                  </div>
                   <div className="pt-4 border-t border-white/10 space-y-3">
                     <p className="text-xs text-gray-500 uppercase tracking-wider font-semibold">Account Recovery</p>
                     <button 
