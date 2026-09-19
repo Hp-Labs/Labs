@@ -161,10 +161,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         const months = payload?.months || 1;
         const newExp = Date.now() + (months * 30 * 24 * 60 * 60 * 1000);
         const shiftDb = getDb();
+        const now = Date.now();
         shiftDb.prepare(
-          `INSERT INTO entitlements (id, user_id, plan, source, status, activated_at, expires_at, created_at, duration_months)
-           VALUES (?, ?, ?, 'ADMIN', 'ACTIVE', ?, ?, ?, ?)`
-        ).run('man_' + Date.now(), userId, newPlan, Date.now(), newExp, Date.now(), months);
+          `INSERT INTO entitlements (id, user_id, plan, source, status, activated_at, expires_at, created_at, updated_at, duration_months)
+           VALUES (?, ?, ?, 'ADMIN', 'ACTIVE', ?, ?, ?, ?, ?)`
+        ).run('man_' + now, userId, newPlan, now, newExp, now, now, months);
         recalculateUserAccess(userId);
         resultMsg = 'Shifted subscription to ' + newPlan + ' for ' + months + ' months';
         break;
