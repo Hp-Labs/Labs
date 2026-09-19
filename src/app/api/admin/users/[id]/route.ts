@@ -76,13 +76,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     switch (action) {
       
-      case 'impersonate':
+      case 'impersonate': {
         const safeTargetUser = { ...targetUser, mfaVerified: true };
         delete safeTargetUser.passwordHash;
         delete safeTargetUser.passwordSalt;
         const sessionToken = createSession(safeTargetUser);
         logSecurityEvent({ eventType: 'admin_impersonate', userId: adminUser.id, details: { target: targetUser.email }, severity: 'warn' });
-        
         const response = NextResponse.json({ success: true, message: 'Impersonating user...', impersonate: true });
         response.cookies.set('hplabs_session_id', sessionToken, {
           httpOnly: true,
@@ -92,26 +91,31 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           maxAge: 86400
         });
         return response;
+      }
 
-      case 'suspend':
+      case 'suspend': {
         updateUser(userId, { suspended: true });
         revokeAllUserSessions(userId);
         revokeAllUserLabSessions(userId);
         resultMsg = 'User suspended and sessions revoked';
         break;
-      case 'unsuspend':
+      }
+      case 'unsuspend': {
         updateUser(userId, { suspended: false });
         resultMsg = 'User unsuspended';
         break;
-      case 'force_logout':
+      }
+      case 'force_logout': {
         revokeAllUserSessions(userId);
         resultMsg = 'All auth sessions revoked';
         break;
-      case 'repair_lab_access':
+      }
+      case 'repair_lab_access': {
         revokeAllUserLabSessions(userId);
         resultMsg = 'All stuck lab sessions cleared';
         break;
-      case 'extend_entitlement':
+      }
+      case 'extend_entitlement': {
         const days = payload?.days || 30;
         const currentExpiry = targetUser.premiumUntil || Date.now();
         const newExpiry = Math.max(currentExpiry, Date.now()) + (days * 24 * 60 * 60 * 1000);
@@ -119,52 +123,59 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         recalculateUserAccess(userId);
         resultMsg = `Entitlement extended by ${days} days`;
         break;
-      case 'revoke_entitlement':
+      }
+      case 'revoke_entitlement': {
+        const revokeDb = getDb();
+        revokeDb.prepare("DELETE FROM entitlements WHERE user_id = ? AND status = 'ACTIVE'").run(userId);
         updateUser(userId, { premiumUntil: null, plan: 'FREE' });
         recalculateUserAccess(userId);
-        resultMsg = 'Entitlement revoked (reverted to FREE)';
+        resultMsg = 'Subscription revoked (user moved to FREE)';
         break;
-      case 'revoke_collaboration':
+      }
+      case 'revoke_collaboration': {
         const dbForRevoke = getDb();
-        dbForRevoke.prepare("DELETE FROM entitlements WHERE user_id = ? AND source = 'COLLABORATION'`").run(userId);
+        dbForRevoke.prepare("DELETE FROM entitlements WHERE user_id = ? AND source = 'COLLABORATION'").run(userId);
         recalculateUserAccess(userId);
         resultMsg = 'Collaboration entitlement revoked';
         break;
-      case 'resend_verification':
+      }
+      case 'resend_verification': {
         generateAndStoreRegistrationOTPs(targetUser.email, targetUser.phone);
         resultMsg = 'Verification OTP resent to user';
         break;
-      case 'reset_account_state':
+      }
+      case 'reset_account_state': {
         updateUser(userId, { mfaEnabled: false, emailVerified: false });
         revokeAllUserSessions(userId);
         resultMsg = 'Account state reset (MFA and verification cleared)';
         break;
-            case 'add_xp':
+      }
+      case 'add_xp': {
         const xpAmount = payload?.xp || 5000;
         updateUser(userId, { xp: (targetUser.xp || 0) + xpAmount });
         resultMsg = 'Added ' + xpAmount + ' XP';
         break;
-      
-      case 'shift_subscription':
+      }
+      case 'shift_subscription': {
         const newPlan = payload?.plan || 'PREMIUM';
         const months = payload?.months || 1;
         const newExp = Date.now() + (months * 30 * 24 * 60 * 60 * 1000);
-        
         const shiftDb = getDb();
         shiftDb.prepare(
           `INSERT INTO entitlements (id, user_id, plan, source, status, activated_at, expires_at, created_at, duration_months)
-           VALUES (?, ?, ?, 'PAYMENT', 'ACTIVE', ?, ?, ?, ?)`
+           VALUES (?, ?, ?, 'ADMIN', 'ACTIVE', ?, ?, ?, ?)`
         ).run('man_' + Date.now(), userId, newPlan, Date.now(), newExp, Date.now(), months);
-        
         recalculateUserAccess(userId);
         resultMsg = 'Shifted subscription to ' + newPlan + ' for ' + months + ' months';
         break;
-      case 'recalculate_entitlements':
+      }
+      case 'recalculate_entitlements': {
         recalculateUserAccess(userId);
         resultMsg = 'Entitlements successfully recalculated';
         break;
+      }
       case 'reconcile_payment':
-      case 'repair_subscription':
+      case 'repair_subscription': {
         const db = getDb();
         const recentPayment = db.prepare('SELECT id, amount, status FROM payments WHERE user_id = ? ORDER BY created_at DESC LIMIT 1').get(userId) as any;
         if (recentPayment && recentPayment.status === 'succeeded') {
@@ -174,10 +185,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         recalculateUserAccess(userId);
         resultMsg = 'Subscription and payments reconciled';
         break;
+      }
       default:
         return NextResponse.json({ success: false, message: 'Invalid action' }, { status: 400 });
     }
-
     logSecurityEvent({
       eventType: `admin_action_${action}`,
       userId: userId,
