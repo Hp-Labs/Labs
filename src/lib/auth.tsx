@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { getRank } from "@/lib/data/types";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
@@ -159,18 +159,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [otpMap, setOtpMap] = useState<Record<string, string>>({});
   const [progressionConfig, setProgressionConfig] = useState<any>(null);
 
-    useEffect(() => {
-      fetch("/api/config/progression")
-        .then(res => res.json())
-        .then(data => setProgressionConfig(data.config))
-        .catch(() => {});
-  
-      // Load real session from server
+    const fetchSession = () => {
       fetch(`/api/auth/session?admin=${window.location.pathname.startsWith('/hplabs') || window.location.pathname.startsWith('/hp-')}`, { cache: "no-store" })
         .then(res => res.json())
         .then(data => {
           if (data.authenticated && data.user) {
-            // Apply streak/daily bonus logic on top of server data if needed
             let u: User = { ...data.user, hasExpiredCollab: data.hasExpiredCollab };
             u = checkAndApplyDailyStreak(u);
             setUser(u);
@@ -193,6 +186,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           }
         })
         .finally(() => setIsLoading(false));
+    };
+
+    useEffect(() => {
+      fetch("/api/config/progression")
+        .then(res => res.json())
+        .then(data => setProgressionConfig(data.config))
+        .catch(() => {});
+  
+      // Load real session from server on mount
+      fetchSession();
+
+      // Auto-refresh session when user switches back to tab or focuses window
+      // This ensures plan changes by admin are reflected without manual logout
+      const onFocus = () => fetchSession();
+      const onVisible = () => { if (document.visibilityState === 'visible') fetchSession(); };
+      window.addEventListener('focus', onFocus);
+      document.addEventListener('visibilitychange', onVisible);
+      return () => {
+        window.removeEventListener('focus', onFocus);
+        document.removeEventListener('visibilitychange', onVisible);
+      };
     }, []);
 
   function persistUser(u: User) {
