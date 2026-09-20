@@ -302,7 +302,7 @@ export default function AdminUserDetailPage() {
                     </div>
                     <div className="flex gap-2">
                       <select id="plan-select" className="bg-black/50 border border-white/20 rounded p-1 text-xs text-white flex-1">
-                        <option value="PREMIUM">Premium Plan</option>
+                        <option value="ADVANCED">Advanced Plan</option>
                         <option value="INTERMEDIATE">Intermediate Plan</option>
                         <option value="BASIC">Basic Plan</option>
                       </select>

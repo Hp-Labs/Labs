@@ -157,11 +157,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         break;
       }
       case 'shift_subscription': {
-        const newPlan = payload?.plan || 'PREMIUM';
+        const newPlan = payload?.plan || 'ADVANCED';
         const months = payload?.months || 1;
-        const newExp = Date.now() + (months * 30 * 24 * 60 * 60 * 1000);
-        const shiftDb = getDb();
         const now = Date.now();
+        const newExp = now + (months * 30 * 24 * 60 * 60 * 1000);
+        const shiftDb = getDb();
+        // First, revoke ALL existing active entitlements so downgrade works correctly
+        shiftDb.prepare(
+          `UPDATE entitlements SET status = 'REVOKED', updated_at = ? WHERE user_id = ? AND status = 'ACTIVE'`
+        ).run(now, userId);
+        // Insert the new entitlement
         shiftDb.prepare(
           `INSERT INTO entitlements (id, user_id, plan, source, status, activated_at, expires_at, created_at, updated_at, duration_months)
            VALUES (?, ?, ?, 'ADMIN', 'ACTIVE', ?, ?, ?, ?, ?)`
