@@ -67,13 +67,19 @@ export default function PricingPage() {
   const [currentPlan, setCurrentPlan] = useState<string>('FREE');
   const PLAN_ORDER = ['FREE', 'BASIC', 'INTERMEDIATE', 'ADVANCED'];
 
-  // Mock geolocation detection
+  // Mock geolocation detection + fetch current user plan
   useEffect(() => {
     fetch('https://ipapi.co/json/')
       .then(res => res.json())
       .then(data => {
         if (data.country_code === "IN") setRegion("IN");
       })
+      .catch(() => {});
+
+    // Fetch current user plan from session
+    fetch('/api/premium/status', { cache: 'no-store' })
+      .then(res => res.json())
+      .then(d => { if (d.currentPlan) setCurrentPlan(d.currentPlan); })
       .catch(() => {});
   }, []);
 
