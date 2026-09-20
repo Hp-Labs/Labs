@@ -278,21 +278,26 @@ export default function PricingPage() {
                     )}
                   </div>
                   
-                  <button 
-                    className={`w-full py-2.5 rounded-xl text-sm font-bold transition-all ${
+                  {(isCurrentPlan || isLowerPlan || isFree) ? (
+                    <button disabled className={`w-full py-2.5 rounded-xl text-sm font-bold transition-all ${
                       isCurrentPlan
                         ? "bg-[var(--hp-cyan)]/20 text-[var(--hp-cyan)] cursor-default border border-[var(--hp-cyan)]/40"
-                        : isLowerPlan
-                        ? "bg-[var(--hp-bg-2)] text-[var(--hp-text-muted)] border border-[var(--hp-border)] opacity-50 cursor-default"
-                        : isPopular
-                        ? "bg-[var(--hp-primary)] text-[var(--hp-bg)] hover:bg-[var(--hp-primary-dim)] shadow-[0_0_15px_var(--hp-primary)]"
-                        : isFree
-                        ? "bg-[var(--hp-border)] text-[var(--hp-text)] hover:bg-[var(--hp-bg-3)]"
-                        : "bg-[var(--hp-bg-2)] text-[var(--hp-text)] border border-[var(--hp-border)] hover:bg-[var(--hp-border)]"
-                    }`}
-                  >
-                    {isCurrentPlan ? "✓ Current Plan" : isLowerPlan ? "Included in your plan" : isFree ? "Get Started Free" : "Upgrade to " + plan.name}
-                  </button>
+                        : "bg-[var(--hp-bg-2)] text-[var(--hp-text-muted)] border border-[var(--hp-border)] opacity-50 cursor-default"
+                    }`}>
+                      {isCurrentPlan ? "✓ Current Plan" : isLowerPlan ? "Included in your plan" : "Get Started Free"}
+                    </button>
+                  ) : (
+                    <Link
+                      href={`/checkout?plan=${key}&duration=${duration}&currency=${currency.code}&amount=${formatPrice(price, currency).replace(/[^0-9.]/g, '')}`}
+                      className={`w-full py-2.5 rounded-xl text-sm font-bold flex items-center justify-center transition-all ${
+                        isPopular
+                          ? "bg-[var(--hp-primary)] text-[var(--hp-bg)] hover:opacity-90 shadow-[0_0_15px_var(--hp-primary)]"
+                          : "bg-[var(--hp-bg-2)] text-[var(--hp-text)] border border-[var(--hp-border)] hover:bg-[var(--hp-border)]"
+                      }`}
+                    >
+                      Upgrade to {plan.name}
+                    </Link>
+                  )}
                 </div>
 
                 <div className="flex-1 space-y-3 pt-4 border-t border-[var(--hp-border)]">
