@@ -375,6 +375,11 @@ function CheckoutContent() {
                   ))}
                 </div>
               </div>
+              {/* Coupon / Partner Access */}
+              <Link href="/redeem" className="flex items-center justify-center gap-1.5 text-xs text-[var(--hp-text-muted)] hover:text-[var(--hp-primary)] transition-colors py-1 group">
+                <span>🎟️</span>
+                Have a <span className="font-mono font-bold text-[var(--hp-primary)] group-hover:underline">coupon code</span> or partner access? →
+              </Link>
             </div>
           </div>
         </div>

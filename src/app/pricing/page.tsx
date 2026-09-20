@@ -389,6 +389,10 @@ export default function PricingPage() {
                 className="h-10 w-auto rounded-lg"
               />
             </a>
+            <Link href="/redeem" className="inline-flex items-center gap-1.5 text-xs text-[var(--hp-text-muted)] hover:text-[var(--hp-primary)] transition-colors group">
+              <span>🎟️</span>
+              Have a <span className="font-mono font-bold text-[var(--hp-primary)] group-hover:underline">coupon code</span> or partner access? →
+            </Link>
             <div className="text-slate-400 text-sm">
               &copy; {new Date().getFullYear()} HpLabs. From <a href="https://hackerplus.in" target="_blank" rel="noopener noreferrer" className="text-[var(--hp-primary)] hover:underline">HackerPlus</a>.
             </div>
