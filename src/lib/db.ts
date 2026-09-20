@@ -321,6 +321,20 @@ function runMigrations(db: Database.Database) {
     safeAlter('users', 'email_verified', "INTEGER NOT NULL DEFAULT 0");
     safeAlter('users', 'mfa_enabled', "INTEGER NOT NULL DEFAULT 0");
     safeAlter('users', 'mfa_secret', "TEXT");
+    // Collab student anti-abuse lock columns
+    safeAlter('collaboration_students', 'locked_email', 'TEXT');
+    safeAlter('collaboration_students', 'locked_phone', 'TEXT');
+    safeAlter('collaboration_students', 'secret_code_hash', 'TEXT');
+    safeAlter('collaboration_students', 'code_sent_at', 'INTEGER');
+    safeAlter('collaboration_students', 'code_expires_at', 'INTEGER');
+    safeAlter('collaboration_students', 'code_attempts', 'INTEGER NOT NULL DEFAULT 0');
+    // Collab batch extra columns
+    safeAlter('collaboration_batches', 'partner_id', 'TEXT');
+    safeAlter('collaboration_batches', 'prefix', "TEXT NOT NULL DEFAULT 'COL'");
+    safeAlter('collaboration_batches', 'bonus_months', 'INTEGER NOT NULL DEFAULT 2');
+    safeAlter('collaboration_batches', 'total_slots', 'INTEGER NOT NULL DEFAULT 0');
+    safeAlter('collaboration_batches', 'used_slots', 'INTEGER NOT NULL DEFAULT 0');
+    safeAlter('collaboration_batches', 'secret_url_token', 'TEXT');
     
     // Check if info@hackerplus.in exists, and if so, force mfa_enabled to 1
     // if mfa_secret is set. Or better yet, we enforce MFA during bootstrap.
@@ -351,6 +365,43 @@ function runMigrations(db: Database.Database) {
     );
     CREATE INDEX IF NOT EXISTS idx_email_events_user ON email_events(user_id);
     CREATE INDEX IF NOT EXISTS idx_email_events_type ON email_events(event_type);
+
+    -- Coupon Partners (Fruzentrix etc.)
+    CREATE TABLE IF NOT EXISTS coupon_partners (
+      id          TEXT PRIMARY KEY,
+      name        TEXT NOT NULL,
+      slug        TEXT UNIQUE NOT NULL,
+      prefix      TEXT NOT NULL,
+      active      INTEGER NOT NULL DEFAULT 1,
+      created_at  INTEGER NOT NULL
+    );
+
+    -- Promo Coupons (DIWALI50, HP20 etc.)
+    CREATE TABLE IF NOT EXISTS promo_coupons (
+      id              TEXT PRIMARY KEY,
+      code            TEXT UNIQUE NOT NULL,
+      prefix          TEXT NOT NULL DEFAULT 'IND',
+      plan            TEXT NOT NULL,
+      duration_months INTEGER NOT NULL,
+      is_free         INTEGER NOT NULL DEFAULT 1,
+      discount_pct    INTEGER NOT NULL DEFAULT 0,
+      max_uses        INTEGER NOT NULL DEFAULT 1,
+      used_count      INTEGER NOT NULL DEFAULT 0,
+      expires_at      INTEGER,
+      created_at      INTEGER NOT NULL,
+      created_by      TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_promo_coupons_code ON promo_coupons(code);
+
+    -- Promo coupon usage tracking (prevents double-use per user)
+    CREATE TABLE IF NOT EXISTS promo_coupon_uses (
+      id          TEXT PRIMARY KEY,
+      coupon_id   TEXT NOT NULL REFERENCES promo_coupons(id),
+      user_id     TEXT NOT NULL REFERENCES users(id),
+      used_at     INTEGER NOT NULL,
+      UNIQUE(coupon_id, user_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_promo_uses_user ON promo_coupon_uses(user_id);
   `);
 }
 
