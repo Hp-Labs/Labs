@@ -96,10 +96,10 @@ export default function Navbar() {
 
                 
                 {/* Upgrade / Premium Button */}
-                {user.plan === 'ADVANCED' ? (
+                {(user.plan && user.plan !== 'FREE') ? (
                   <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--hp-cyan)]/50 bg-[var(--hp-cyan)]/10 text-[var(--hp-cyan)] transition-all shadow-[0_0_10px_rgba(8,145,178,0.1)]">
                     <Sparkles size={13} />
-                    <span className="text-xs font-bold tracking-wide">PREMIUM</span>
+                    <span className="text-xs font-bold tracking-wide">{user.plan}</span>
                   </div>
                 ) : (
                   <Link

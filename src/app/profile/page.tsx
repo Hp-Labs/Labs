@@ -81,9 +81,9 @@ export default function ProfilePage() {
                       </div>
                       <div className="flex justify-between items-center text-xs">
                         <span className="text-[var(--hp-text-muted)]">Current Plan</span>
-                        {user?.isPremium ? (
+                        {((user as any)?.plan && (user as any)?.plan !== 'FREE') ? (
                           <div className="text-right">
-                            <span className="font-mono text-[var(--hp-primary)] font-bold">PREMIUM</span>
+                            <span className="font-mono text-[var(--hp-primary)] font-bold">{(user as any).plan}</span>
                             {user?.premiumUntil && (
                               <div className="text-[9px] text-[var(--hp-text-muted)] mt-0.5">
                                 Expires: {new Date(user.premiumUntil).toLocaleDateString()}
