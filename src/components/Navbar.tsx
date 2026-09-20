@@ -97,10 +97,21 @@ export default function Navbar() {
                 
                 {/* Upgrade / Premium Button */}
                 {(user.plan && user.plan !== 'FREE') ? (
-                  <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--hp-cyan)]/50 bg-[var(--hp-cyan)]/10 text-[var(--hp-cyan)] transition-all shadow-[0_0_10px_rgba(8,145,178,0.1)]">
-                    <Sparkles size={13} />
-                    <span className="text-xs font-bold tracking-wide">{user.plan}</span>
-                  </div>
+                  user.plan === 'ADVANCED' ? (
+                    <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--hp-cyan)]/50 bg-[var(--hp-cyan)]/10 text-[var(--hp-cyan)] transition-all shadow-[0_0_10px_rgba(8,145,178,0.1)]" title="You are on the highest plan">
+                      <Sparkles size={13} />
+                      <span className="text-xs font-bold tracking-wide">ADVANCED</span>
+                    </div>
+                  ) : (
+                    <Link
+                      href="/pricing"
+                      className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--hp-cyan)]/50 bg-[var(--hp-cyan)]/10 hover:bg-[var(--hp-cyan)]/20 hover:border-[var(--hp-cyan)] text-[var(--hp-cyan)] transition-all shadow-[0_0_10px_rgba(8,145,178,0.1)]"
+                      title="Click to upgrade your plan"
+                    >
+                      <Sparkles size={13} />
+                      <span className="text-xs font-bold tracking-wide">{user.plan} ↑</span>
+                    </Link>
+                  )
                 ) : (
                   <Link
                     href="/pricing"
