@@ -64,6 +64,8 @@ const formatPrice = (amount: number, region: Region) => {
 export default function PricingPage() {
   const [duration, setDuration] = useState<Duration>("12mo");
   const [region, setRegion] = useState<Region>("US"); // Ideally fetched via IP API
+  const [currentPlan, setCurrentPlan] = useState<string>('FREE');
+  const PLAN_ORDER = ['FREE', 'BASIC', 'INTERMEDIATE', 'ADVANCED'];
 
   // Mock geolocation detection
   useEffect(() => {
@@ -125,6 +127,10 @@ export default function PricingPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto items-stretch">
           {Object.entries(pricingData).map(([key, plan]) => {
             const isFree = key === "FREE";
+            const isCurrentPlan = key === currentPlan;
+            const currentPlanIdx = PLAN_ORDER.indexOf(currentPlan);
+            const thisPlanIdx = PLAN_ORDER.indexOf(key);
+            const isLowerPlan = thisPlanIdx < currentPlanIdx;
             const priceObj = region === "US" ? plan.priceUsd : plan.priceInr;
             const price = priceObj[duration];
             const monthlyPrice = priceObj["monthly"];
@@ -180,14 +186,16 @@ export default function PricingPage() {
                   
                   <button 
                     className={`w-full py-2.5 rounded-xl text-sm font-bold transition-all ${
-                      isPopular 
-                        ? "bg-[var(--hp-primary)] text-[var(--hp-bg)] hover:bg-[var(--hp-primary-dim)] shadow-[0_0_15px_var(--hp-primary)]" 
-                        : isFree
-                        ? "bg-[var(--hp-border)] text-[var(--hp-text)] hover:bg-[var(--hp-bg-3)]"
+                      isCurrentPlan
+                        ? "bg-[var(--hp-border)] text-[var(--hp-text)] cursor-default ring-2 ring-[var(--hp-primary)]/40"
+                        : isLowerPlan
+                        ? "bg-[var(--hp-bg-2)] text-[var(--hp-text-muted)] border border-[var(--hp-border)] opacity-50 cursor-default"
+                        : isPopular
+                        ? "bg-[var(--hp-primary)] text-[var(--hp-bg)] hover:bg-[var(--hp-primary-dim)] shadow-[0_0_15px_var(--hp-primary)]"
                         : "bg-[var(--hp-bg-2)] text-[var(--hp-text)] border border-[var(--hp-border)] hover:bg-[var(--hp-border)]"
                     }`}
                   >
-                    {isFree ? "Current Plan" : "Upgrade to " + plan.name}
+                    {isCurrentPlan ? "✓ Current Plan" : isLowerPlan ? "Included in your plan" : "Upgrade to " + plan.name}
                   </button>
                 </div>
 
