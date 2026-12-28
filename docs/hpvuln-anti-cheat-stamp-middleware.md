@@ -6,7 +6,7 @@ Because `HpVuln.in` runs separately from `hplabs-app`, copy this snippet into yo
 Every user, every request, and every API response on `hpvuln.in` receives a unique cryptographically signed stamp:
 
 ```http
-Server: nginx/1.2 (HP-9F3A2C-694F2A10-7B1D4E09A1B2)
+Server: nginx/1.2
 X-HP-Server-Stamp: HP-9F3A2C-694F2A10-7B1D4E09A1B2
 ```
 
@@ -15,8 +15,8 @@ X-HP-Server-Stamp: HP-9F3A2C-694F2A10-7B1D4E09A1B2
   - `TSHEX8` = Unix timestamp in hex (30-minute anti-replay expiry)
   - `SIG12` = first 12 hex chars of `HMAC-SHA256(HPVULN_PROOF_SECRET, userId|METHOD|path|status|evidenceTag|NONCE6|TSHEX8)`
 - **Cannot be edited or forged:** Changing `nginx/1.2` → `Apache/2.4`, changing 1 character in `HP-...`, changing `403` → `200`, copying another user's screenshot, or replaying a used stamp **all fail mathematically** inside `hplabs-app` (`src/lib/hpvuln/hpTokenEngine.ts` + SQLite `hpvuln_used_tokens`).
-- **Reverse-proxy safety:** Cloudflare / Vercel sometimes overwrite the `Server:` header. Always emit `X-HP-Server-Stamp` alongside `Server:` so the rotating stamp survives in Burp Suite.
-- **Vulnerability naming:** Confirmed findings in HpLabs automatically include the verified stamp tag (e.g. `Server Version Disclosure [HP-9F3A2C-694F2A10-7B1D4E09A1B2]`). Per-user deduplication stays strictly `UNIQUE(user_id, vuln_id)`.
+- **Clean `Server:` banner:** `Server:` stays realistic (`nginx/1.2`) with NO visible `(HP-...)` code beside it. The rotating stamp travels quietly in `X-HP-Server-Stamp`.
+- **Vulnerability naming:** Confirmed findings use clean vulnerability titles with NO `[HP-...]` suffix. Per-user deduplication stays strictly `UNIQUE(user_id, vuln_id)`.
 
 ## Drop-In Helper (Node.js / Express / Next.js Route Handler)
 
@@ -55,9 +55,7 @@ export function mintHpStamp(params: {
     .toUpperCase();
 
   const token = `HP-${nonce}-${tsHex}-${sig}`;
-  const serverHeader = params.evidenceTag
-    ? `${params.evidenceTag} (${token})`
-    : token;
+  const serverHeader = params.evidenceTag || "nginx/1.2";
 
   return { token, serverHeader };
 }

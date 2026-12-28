@@ -975,10 +975,7 @@ export async function POST(req: Request) {
     (submissionMode === "known" && vulnName) ||
     finalMatched?.title ||
     `${claimedCategory || "Finding"} on ${httpMethod} ${endpoint}`.slice(0, 120);
-  const title =
-    hpStampResult.verified && hpStampResult.token
-      ? `${baseTitle} [${hpStampResult.token}]`.slice(0, 160)
-      : baseTitle;
+  const title = baseTitle;
 
   if (finalVerdict === "needs_review" && needsHumanTicket) {
     const ticket = createTicket({

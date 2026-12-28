@@ -103,7 +103,7 @@ export function mintHpRotatingStamp(params: {
     tsHex,
   });
   const token = `HP-${nonce}-${tsHex}-${sig}`;
-  const label = params.evidenceTag?.trim() ? `${params.evidenceTag.trim()} (${token})` : token;
+  const label = params.evidenceTag?.trim() || "nginx/1.2";
   return { token, serverHeaderExample: label, nonce, tsSec };
 }
 
