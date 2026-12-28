@@ -84,7 +84,7 @@ export default function RegisterPage() {
             <Link href="/" className="inline-flex items-center mb-3" style={{ gap: "8px" }}>
               <picture>
                 <source srcSet="/logo_new.webp" type="image/webp" />
-                <img src="/logo_new.png" alt="HackerPlus" width={32} height={32} className="hp-logo-nav-img" />
+                <img src="/logo_new.png" alt="HackerPlus" width={26} height={26} className="w-[26px] h-[26px] object-contain block" />
               </picture>
               <span className="font-display text-2xl font-bold text-[#F8FAFC] tracking-tight">
                 Hp<span className="hp-text-gradient-labs">Labs</span>

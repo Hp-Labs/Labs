@@ -62,8 +62,8 @@ export default function Navbar() {
                 <img
                   src="/logo_new.png"
                   alt="HackerPlus"
-                  width={32}
-                  height={32}
+                  width={24}
+                  height={24}
                   className="hp-logo-nav-img"
                 />
               </picture>

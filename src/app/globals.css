@@ -143,23 +143,23 @@ select optgroup {
   -webkit-text-fill-color: transparent;
 }
 
-/* Balanced logo sizing rules aligned with hackerplus.in */
+/* Balanced logo sizing — aligned cleanly with HpLabs wordmark */
 .hp-logo-nav-img {
-  width: 32px;
-  height: 32px;
+  width: 24px;
+  height: 24px;
   object-fit: contain;
   display: block;
 }
 .hp-logo-footer-img {
-  width: 30px;
-  height: 30px;
+  width: 22px;
+  height: 22px;
   object-fit: contain;
   display: block;
 }
 @media (max-width: 768px) {
   .hp-logo-nav-img {
-    width: 28px;
-    height: 28px;
+    width: 22px;
+    height: 22px;
   }
 }
 

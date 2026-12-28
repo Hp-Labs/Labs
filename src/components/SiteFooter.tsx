@@ -14,8 +14,8 @@ export default function SiteFooter() {
                 <img
                   src="/logo_new.png"
                   alt="HackerPlus"
-                  width={30}
-                  height={30}
+                  width={22}
+                  height={22}
                   className="hp-logo-footer-img"
                 />
               </picture>
