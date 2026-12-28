@@ -1,10 +1,28 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
+const PROTECTED_USER_PREFIXES = [
+  '/dashboard',
+  '/hunt',
+  '/findings',
+  '/protection',
+  '/leaderboard',
+  '/profile',
+  '/report',
+  '/notifications',
+];
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const session = request.cookies.get('hplabs_session_id');
+
+  const isProtectedUserRoute = PROTECTED_USER_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+  if (isProtectedUserRoute && !session) {
+    return NextResponse.redirect(new URL('/login', request.url));
+  }
 
   // We consider any route under /admin (except /admin/login) as an admin route
   const isAdminRoute = pathname.startsWith('/admin') && !pathname.startsWith('/admin/login');
@@ -58,5 +76,16 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/api/:path*'],
+  matcher: [
+    '/admin/:path*',
+    '/api/:path*',
+    '/dashboard/:path*',
+    '/hunt/:path*',
+    '/findings/:path*',
+    '/protection/:path*',
+    '/leaderboard/:path*',
+    '/profile/:path*',
+    '/report/:path*',
+    '/notifications/:path*',
+  ],
 };

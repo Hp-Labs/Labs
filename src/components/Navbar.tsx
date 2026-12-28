@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 
-const NAV_ITEMS = [
+const AUTH_NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/hunt", label: "Hunt", icon: Crosshair },
   { href: "/findings", label: "Findings", icon: FolderCheck },
@@ -31,11 +31,18 @@ const NAV_ITEMS = [
   { href: "/hardware", label: "Hardware", icon: Wrench },
 ];
 
+const PUBLIC_NAV_ITEMS = [
+  { href: "/public", label: "Public Hub", icon: Globe },
+  { href: "/hardware", label: "Hardware", icon: Wrench },
+  { href: "/pricing", label: "Plans", icon: Sparkles },
+];
+
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
+  const visibleNavItems = user ? AUTH_NAV_ITEMS : PUBLIC_NAV_ITEMS;
 
   const handleLogout = () => {
     logout();
@@ -50,7 +57,7 @@ export default function Navbar() {
       >
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
           <div className="flex items-center justify-between h-[70px] gap-3">
-            {/* Balanced 'h' Logo — 32px desktop, 28px mobile, gap: 8px */}
+            {/* Balanced 'h' Logo — 24px desktop, 22px mobile, gap: 8px */}
             <Link
               href={user ? "/dashboard" : "/"}
               className="flex items-center shrink-0"
@@ -80,7 +87,7 @@ export default function Navbar() {
 
             {/* Desktop Pill Navigation */}
             <div className="hidden xl:flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] p-1">
-              {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+              {visibleNavItems.map(({ href, label, icon: Icon }) => {
                 const isActive = pathname === href || pathname?.startsWith(`${href}/`);
                 return (
                   <Link
@@ -176,7 +183,7 @@ export default function Navbar() {
         {mobileMenuOpen && (
           <div className="xl:hidden border-t border-white/10 bg-[#07090E]/98 backdrop-blur-2xl px-4 py-4 shadow-2xl">
             <div className="flex flex-col gap-1.5">
-              {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+              {visibleNavItems.map(({ href, label, icon: Icon }) => {
                 const isActive = pathname === href || pathname?.startsWith(`${href}/`);
                 return (
                   <Link
