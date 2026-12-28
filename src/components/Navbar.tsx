@@ -1,31 +1,41 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Shield, Terminal, Trophy, Bell, User,
-  ChevronRight, Zap, ExternalLink, LogOut, LogIn, Sparkles, Lock,
-  Menu, X, Globe, Coffee } from "lucide-react";
-import { useAuth, getUserBadgesAndRank } from "@/lib/auth";
-import { ThemeToggle } from "./ThemeToggle";
-import { DailyBonusModal } from "./DailyBonusModal";
+  Crosshair,
+  ExternalLink,
+  FolderCheck,
+  Globe,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  Menu,
+  ShieldCheck,
+  Sparkles,
+  Trophy,
+  User,
+  Wrench,
+  X,
+} from "lucide-react";
+import { useAuth } from "@/lib/auth";
 
-const navItems = [
-  { href: "/dashboard", label: "Dashboard", icon: Terminal, isLocked: false, public: false },
-  { href: "/timeline", label: "Timeline", icon: Zap, isLocked: false, public: true },
-  { href: "/public", label: "Public Hub", icon: Globe, isLocked: false, public: true },
-  { href: "/hardware", label: "Hardware Toolkit", icon: Zap, isLocked: false, public: true },
-  { href: "/leaderboard", label: "Leaderboard", icon: Trophy, isLocked: false, public: false },
-  { href: "/certifications", label: "Certifications", icon: Lock, isLocked: true, public: false },
+const NAV_ITEMS = [
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/hunt", label: "Hunt", icon: Crosshair },
+  { href: "/findings", label: "Findings", icon: FolderCheck },
+  { href: "/protection", label: "Protection %", icon: ShieldCheck },
+  { href: "/leaderboard", label: "Leaderboard", icon: Trophy },
+  { href: "/public", label: "Public Hub", icon: Globe },
+  { href: "/hardware", label: "Hardware", icon: Wrench },
 ];
-
-import { useState } from "react";
 
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
-  const { user, logout, claimDailyBonus } = useAuth();
+  const { user, logout } = useAuth();
 
   const handleLogout = () => {
     logout();
@@ -34,196 +44,181 @@ export default function Navbar() {
 
   return (
     <>
-      <DailyBonusModal />
-      <nav className="fixed top-0 left-0 right-0 z-50 border-b border-[var(--hp-border)] bg-[var(--hp-card-bg)] backdrop-blur-2xl" suppressHydrationWarning>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 w-full gap-4">
+      <nav
+        className="fixed top-0 left-0 right-0 z-50 border-b border-white/[0.08] bg-[#030406]/80 backdrop-blur-xl"
+        suppressHydrationWarning
+      >
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
+          <div className="flex items-center justify-between h-[70px] gap-3">
+            {/* Balanced 'h' Logo — 32px desktop, 28px mobile, gap: 8px */}
+            <Link
+              href={user ? "/dashboard" : "/"}
+              className="flex items-center shrink-0"
+              style={{ gap: "8px" }}
+              aria-label="HpLabs Home"
+            >
+              <picture>
+                <source srcSet="/logo_new.webp" type="image/webp" />
+                <img
+                  src="/logo_new.png"
+                  alt="HackerPlus"
+                  width={32}
+                  height={32}
+                  className="hp-logo-nav-img"
+                />
+              </picture>
+              <span className="font-display text-[1.2rem] font-bold tracking-tight text-[#F8FAFC] leading-none">
+                Hp<span className="hp-text-gradient-labs">Labs</span>
+              </span>
+              <span
+                className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-full border border-[#F59E0B]/40 bg-[#F59E0B]/10 font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-[#FCD34D] leading-none"
+                title="Site is currently in active development for testing"
+              >
+                Dev
+              </span>
+            </Link>
 
-          {/* Logo */}
-          <Link href={user ? "/dashboard" : "/"} className="flex items-center gap-2 sm:gap-3 group flex-none shrink-0">
-            <div className="relative">
-              <img
-                src="/hplabs-logo.png"
-                alt="HpLabs Logo"
-                className="w-9 h-9 object-contain drop-shadow-[0_0_12px_var(--hp-primary)] group-hover:scale-105 transition-all duration-300"
-              />
-              <div className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[var(--hp-primary)] pulse-ring" />
-            </div>
-            <div className="flex flex-col">
-              <span className="font-mono text-base font-extrabold text-[var(--hp-primary)] leading-none tracking-tight glow-green-text">HpLabs</span>
-              <span className="text-[10px] text-[var(--hp-text-muted)] font-mono leading-none mt-0.5">by HackerPlus</span>
-            </div>
-          </Link>
-
-          {/* Nav Links  only when logged in */}
-          {true && (
-            <div className="hidden xl:flex items-center justify-center gap-1 shrink-0 flex-1">
-              {navItems.map(({ href, label, icon: Icon, isLocked }) => {
-                const isActive = pathname?.startsWith(href);
+            {/* Desktop Pill Navigation */}
+            <div className="hidden xl:flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] p-1">
+              {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+                const isActive = pathname === href || pathname?.startsWith(`${href}/`);
                 return (
                   <Link
                     key={href}
                     href={href}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ${
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12.5px] font-medium transition-colors whitespace-nowrap ${
                       isActive
-                        ? "bg-[var(--hp-border)] text-[var(--hp-primary)] border border-[var(--hp-border-hover)]"
-                        : isLocked
-                        ? "text-[var(--hp-text-muted)] hover:text-[var(--hp-orange)] hover:bg-[var(--hp-orange)]/5"
-                        : "text-[var(--hp-text-muted)] hover:text-[var(--hp-text)] hover:bg-[var(--hp-border)]"
+                        ? "bg-white/[0.11] text-[#F8FAFC] border border-white/[0.12]"
+                        : "text-[#D1DCEB] hover:text-[#FFFFFF] hover:bg-white/[0.06] border border-transparent"
                     }`}
                   >
-                    <Icon size={13} className={isLocked ? "text-yellow-400/80" : ""} />
+                    <Icon className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
                     <span>{label}</span>
-                    {isLocked && (
-                      <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">
-                        LOCKED
-                      </span>
-                    )}
                   </Link>
                 );
               })}
             </div>
-          )}
 
-          
-          
-
-          {/* Right side toggles with ample breathing space */}
-          <div className="flex items-center justify-end gap-2 sm:gap-3 flex-none shrink-0">
-            {user ? (
-              <>
-                
-
-                
-                {/* Upgrade / Premium Button */}
-                {(user.plan && user.plan !== 'FREE') ? (
-                  user.plan === 'ADVANCED' ? (
-                    <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--hp-cyan)]/50 bg-[var(--hp-cyan)]/10 text-[var(--hp-cyan)] transition-all shadow-[0_0_10px_rgba(8,145,178,0.1)]" title="You are on the highest plan">
-                      <Sparkles size={13} />
-                      <span className="text-xs font-bold tracking-wide">ADVANCED</span>
-                    </div>
+            {/* Right Controls */}
+            <div className="flex items-center gap-2 shrink-0">
+              {user ? (
+                <>
+                  {user.plan && user.plan !== "FREE" ? (
+                    <Link
+                      href="/pricing"
+                      className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-[#8B5CF6]/40 bg-[#8B5CF6]/15 text-[#C4B5FD] text-[11px] font-mono font-semibold uppercase tracking-wider"
+                    >
+                      <Sparkles className="w-3 h-3" />
+                      <span>{user.plan}</span>
+                    </Link>
                   ) : (
                     <Link
                       href="/pricing"
-                      className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--hp-cyan)]/50 bg-[var(--hp-cyan)]/10 hover:bg-[var(--hp-cyan)]/20 hover:border-[var(--hp-cyan)] text-[var(--hp-cyan)] transition-all shadow-[0_0_10px_rgba(8,145,178,0.1)]"
-                      title="Click to upgrade your plan"
+                      className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-white/15 bg-white/[0.04] text-[#F8FAFC] text-[11px] font-mono uppercase tracking-wider hover:border-[#00B8FF]/50 transition-colors"
                     >
-                      <Sparkles size={13} />
-                      <span className="text-xs font-bold tracking-wide">{user.plan} ↑</span>
+                      <span>Plans</span>
                     </Link>
-                  )
-                ) : (
+                  )}
+
                   <Link
-                    href="/pricing"
-                    className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--hp-primary)]/50 bg-[var(--hp-primary)]/10 hover:bg-[var(--hp-primary)]/20 hover:border-[var(--hp-primary)] text-[var(--hp-primary)] transition-all shadow-[0_0_10px_rgba(147,51,234,0.1)] hover:shadow-[0_0_15px_rgba(147,51,234,0.2)]"
+                    href="/profile"
+                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/[0.12] bg-[#0B0F17] hover:border-[#00B8FF]/45 transition-colors"
                   >
-                    <Sparkles size={13} className="animate-pulse" />
-                    <span className="text-xs font-bold tracking-wide">UPGRADE</span>
+                    <User className="w-3.5 h-3.5 text-[#38BDF8]" />
+                    <span className="text-xs font-medium text-[#F8FAFC] hidden sm:inline max-w-[96px] truncate">
+                      {user.username}
+                    </span>
                   </Link>
-                )}
 
-                {/* Streak Counter */}
-                <div className="hidden md:flex items-center gap-1 px-2.5 py-1 rounded-full border border-orange-500/30 bg-orange-500/10 font-mono text-xs font-bold text-orange-400" title="Daily Login Streak">
-                  <span></span>
-                  <span>{user.loginStreak || 1}d</span>
-                </div>
-
-                
-
-
-
-                {/* Profile */}
-                <Link
-                  href="/profile"
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[var(--hp-border)] hover:border-[var(--hp-border-hover)] bg-[var(--hp-border)] transition-all"
-                >
-                  <div className="w-5 h-5 rounded-full bg-gradient-to-br from-[var(--hp-primary)] to-[var(--hp-cyan)] flex items-center justify-center">
-                    <User size={10} className="text-[var(--hp-text)] dark:text-black" />
-                  </div>
-                  <span className="text-xs font-medium text-[var(--hp-text)] hidden sm:block">{user.username}</span>
-                  <ChevronRight size={12} className="text-[var(--hp-text-muted)]" />
-                </Link>
-
-                
-                {/* Mobile Menu Toggle */}
-                <button 
-                  className="xl:hidden flex items-center justify-center p-2 rounded-md text-[var(--hp-text-muted)] hover:text-[var(--hp-text)] hover:bg-[var(--hp-border)]"
-                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                >
-                  {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-                </button>
-
-                {/* Logout */}
-                <div className="flex items-center gap-1">
                   <button
+                    type="button"
                     onClick={handleLogout}
-                    className="p-2 rounded-lg text-[var(--hp-text-muted)] hover:text-[var(--hp-red)] hover:bg-[var(--hp-red)]/5 transition-all"
-                    title="Logout"
+                    className="p-2 rounded-lg text-[#B8C5D8] hover:text-[#FF8DA3] hover:bg-[#FF3358]/10 transition-colors"
+                    aria-label="Sign out"
+                    title="Sign out"
                   >
-                    <LogOut size={15} />
+                    <LogOut className="w-4 h-4" />
                   </button>
-                </div>
-              </>
-            ) : (
-              <>
-                <Link
-                  href="/login"
-                  className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium text-[var(--hp-text-muted)] hover:text-[var(--hp-text)] transition-colors"
-                >
-                  <LogIn size={14} />
-                  Login
-                </Link>
-                <Link
-                  href="/register"
-                  className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium text-[var(--hp-text)] transition-all hover:scale-105"
-                  style={{ background: "linear-gradient(135deg, var(--hp-primary-dim), var(--hp-primary))", boxShadow: "0 0 20px var(--hp-border)" }}
-                >
-                  <Sparkles size={14} />
-                  Start Free
-                </Link>
-              </>
-            )}
-            
-            {/* Add Theme Toggle at the end */}
-            <div className="border-l border-[var(--hp-border)] pl-2 ml-1">
-              <ThemeToggle />
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[13px] font-medium text-[#D8E2F0] hover:text-[#FFFFFF] transition-colors"
+                  >
+                    <LogIn className="w-3.5 h-3.5" />
+                    <span>Sign In</span>
+                  </Link>
+                  <Link
+                    href="/register"
+                    className="btn btn-primary btn-sm rounded-full whitespace-nowrap"
+                  >
+                    Sign Up
+                  </Link>
+                </>
+              )}
+
+              {/* Obsidian Glass 44x44 Mobile Menu Button */}
+              <button
+                type="button"
+                className="xl:hidden hp-mobile-menu-btn"
+                onClick={() => setMobileMenuOpen((v) => !v)}
+                aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                aria-expanded={mobileMenuOpen}
+              >
+                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
             </div>
           </div>
         </div>
-      </div>
-    
-      {/* Mobile Nav Dropdown */}
-      {mobileMenuOpen && (
-        <div className="xl:hidden absolute top-16 left-0 right-0 bg-[var(--hp-card-bg)] backdrop-blur-3xl border-b border-[var(--hp-border)] px-4 py-4 flex flex-col gap-2 shadow-2xl">
-          {navItems.map(({ href, label, icon: Icon, isLocked }) => {
-            const isActive = pathname?.startsWith(href);
-            return (
-              <Link
-                key={href}
-                href={href}
-                onClick={() => setMobileMenuOpen(false)}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
-                  isActive
-                    ? "bg-[var(--hp-border)] text-[var(--hp-primary)] border border-[var(--hp-border-hover)]"
-                    : isLocked
-                    ? "text-[var(--hp-text-muted)] opacity-70"
-                    : "text-[var(--hp-text-muted)] hover:text-[var(--hp-text)] hover:bg-[var(--hp-border)]"
-                }`}
-              >
-                <Icon size={16} className={isLocked ? "text-yellow-400/80" : ""} />
-                <span>{label}</span>
-                {isLocked && (
-                  <span className="ml-auto text-[9px] font-mono px-2 py-0.5 rounded bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">
-                    LOCKED
-                  </span>
-                )}
-              </Link>
-            );
-          })}
-        </div>
-      )}
 
-    </nav>
+        {/* Mobile Drawer */}
+        {mobileMenuOpen && (
+          <div className="xl:hidden border-t border-white/10 bg-[#07090E]/98 backdrop-blur-2xl px-4 py-4 shadow-2xl">
+            <div className="flex flex-col gap-1.5">
+              {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+                const isActive = pathname === href || pathname?.startsWith(`${href}/`);
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
+                      isActive
+                        ? "bg-[#00B8FF]/15 text-[#F8FAFC] border border-[#00B8FF]/40"
+                        : "text-[#D8E2F0] hover:bg-white/[0.06] border border-transparent"
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 text-[#38BDF8]" />
+                    <span>{label}</span>
+                  </Link>
+                );
+              })}
+
+              <div className="pt-3 mt-2 border-t border-white/10 flex flex-col gap-2">
+                <a
+                  href="https://www.hackerplus.in"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between px-4 py-3 rounded-xl border border-white/10 bg-white/[0.03] text-[#D8E2F0] text-sm font-medium"
+                >
+                  <span>Visit HackerPlus.in</span>
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+                {!user && (
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="btn btn-ghost w-full justify-center mt-1"
+                  >
+                    Sign In
+                  </Link>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </nav>
     </>
   );
 }

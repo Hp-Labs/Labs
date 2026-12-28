@@ -1,19 +1,30 @@
 import { NextResponse } from "next/server";
-import { runSmartEngineIteration } from "@/lib/services/smartEngine";
+import { getDb } from "@/lib/db";
+import { HPVULN_REGISTRY, HPVULN_TOTAL_WEIGHT } from "@/lib/hpvuln/registry";
 
 export async function GET(req: Request) {
-  // A simple cron endpoint.
-  // In production, you would check an API key like process.env.CRON_SECRET here.
   const authHeader = req.headers.get("authorization");
   if (process.env.CRON_SECRET && authHeader !== "Bearer " + process.env.CRON_SECRET) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
-    const results = await runSmartEngineIteration();
-    return NextResponse.json({ success: true, results, timestamp: new Date().toISOString() });
+    const db = getDb();
+    const pendingReviews = (
+      db.prepare("SELECT COUNT(*) AS cnt FROM hpvuln_submissions WHERE verdict = 'needs_review'").get() as {
+        cnt: number;
+      }
+    )?.cnt ?? 0;
+
+    return NextResponse.json({
+      success: true,
+      status: "ok",
+      registryCount: HPVULN_REGISTRY.length,
+      totalWeightPct: HPVULN_TOTAL_WEIGHT,
+      pendingHumanReviews: pendingReviews,
+      timestamp: new Date().toISOString(),
+    });
   } catch (error: any) {
-    console.error("[SmartEngine Cron Error]:", error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }
@@ -21,4 +32,3 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   return GET(req);
 }
-

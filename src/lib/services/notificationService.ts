@@ -164,6 +164,16 @@ export async function notifySupportTeam(ticket: SupportTicket, isSecurityReport 
   return { email: results[0], whatsapp: results[1] };
 }
 
+export async function notifyUserOfResolution(ticket: SupportTicket, botFixed: boolean): Promise<"sent"|"failed"|"not-configured"> {
+  const subject = `[HPLabs] Support Ticket ${ticket.ticketId} Resolved`;
+  const message = botFixed
+    ? `Hello ${ticket.name},\n\nOur support team has successfully resolved your issue (Ticket: ${ticket.ticketId}).\n\nIssue Description: ${ticket.issueDescription}\n\nThank you for using Hackerplus Labs!`
+    : `Hello ${ticket.name},\n\nYour support ticket (${ticket.ticketId}) has been reviewed and resolved by our support team.\n\nIssue Description: ${ticket.issueDescription}\n\nThank you for using Hackerplus Labs!`;
+
+  return await sendEmail(ticket.email, subject, message);
+}
+
+
 // User confirmation email
 export async function notifyUserTicketCreated(ticket: SupportTicket): Promise<"sent" | "failed" | "not-configured"> {
   const body = `

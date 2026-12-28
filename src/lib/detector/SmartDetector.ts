@@ -19,7 +19,7 @@
 // ============================================================
 
 import { getActiveDomains } from "@/lib/data/domainRegistry";
-import { ALL_WEB_LABS } from "@/lib/data/redteam";
+import { HPVULN_REGISTRY } from "@/lib/hpvuln/registry";
 import type {
   DetectorVulnerability,
   DetectorReport,
@@ -53,16 +53,30 @@ const ADAPTER_REGISTRY: Record<string, SourceAdapter> = {
 // As new domain lab arrays are created, add them here.
 // The deduplicator checks incoming vulnerabilities against this.
 function getAllExistingLabs(): Lab[] {
-  // Lazy import to avoid circular dependency issues at build time
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
-  const { ALL_WEB_LABS: web }     = require("@/lib/data/redteam");
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
-  const { ALL_API_LABS: api }     = require("@/lib/data/redteam");
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
-  const { ALL_MOBILE_LABS: mob }  = require("@/lib/data/redteam");
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
-  const { ALL_NETWORK_LABS: net } = require("@/lib/data/redteam");
-  return [...(web ?? []), ...(api ?? []), ...(mob ?? []), ...(net ?? [])];
+  return HPVULN_REGISTRY.map((v, idx) => ({
+    id: v.id,
+    level: idx + 1,
+    severity: v.severity === "P1" ? "critical" : v.severity === "P2" ? "high" : v.severity === "P3" ? "medium" : v.severity === "P4" ? "low" : "information",
+    domain: "web",
+    name: v.title,
+    shortName: v.id,
+    description: v.summary,
+    history: "",
+    firstDiscoveredYear: 2026,
+    cwe: v.cwe,
+    cve: [],
+    owaspMapping: [v.owasp],
+    mitreMapping: [],
+    osiLayer: ["Application Layer (L7)"],
+    impact: v.summary,
+    realWorldExample: "",
+    methodology: [],
+    recommendedTools: [],
+    xpReward: v.xpReward,
+    timeLimitMinutes: 0,
+    tags: [v.category.toLowerCase()],
+    status: "active",
+  }));
 }
 
 //  Normalization utility 

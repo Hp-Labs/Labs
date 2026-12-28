@@ -88,7 +88,7 @@ export default function RedeemPage() {
               <button 
                 onClick={handleRedeem}
                 disabled={loading || code.length < 5}
-                className="w-full flex items-center justify-center gap-2 bg-[#00e5ff] hover:bg-[#00cce6] text-[#06030c] font-bold p-4 rounded-xl transition-all shadow-[0_0_20px_rgba(0,229,255,0.3)] disabled:opacity-50 disabled:shadow-none"
+                className="w-full flex items-center justify-center gap-2 bg-[#00e5ff] hover:bg-[#00cce6] text-[#030406] font-bold p-4 rounded-xl transition-all shadow-[0_0_20px_rgba(0,229,255,0.3)] disabled:opacity-50 disabled:shadow-none"
               >
                 {loading ? "Verifying..." : "Redeem Code"} <ArrowRight size={18} />
               </button>

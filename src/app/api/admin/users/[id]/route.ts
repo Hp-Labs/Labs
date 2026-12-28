@@ -3,9 +3,18 @@ import { requireAdminAPI } from '@/lib/services/adminGuard';
 import { getDb, logSecurityEvent } from '@/lib/db';
 import { getUserById, updateUser } from '@/lib/services/userStore';
 import { revokeAllUserSessions, getUserSessions, createSession } from '@/lib/services/sessionStore';
-import { revokeAllUserLabSessions, getUserLabSessions } from '@/lib/services/labSessionStore';
 import { generateAndStoreRegistrationOTPs } from '@/lib/services/otpStore';
 import { recalculateUserAccess, revokeEntitlement, repairSubscription, extendEntitlement } from '@/lib/services/entitlements';
+
+function getUserLabSessions(userId: string) {
+  const db = getDb();
+  return db.prepare('SELECT * FROM lab_sessions WHERE user_id = ? ORDER BY start_time DESC LIMIT 50').all(userId);
+}
+
+function revokeAllUserLabSessions(userId: string) {
+  const db = getDb();
+  db.prepare('DELETE FROM lab_sessions WHERE user_id = ?').run(userId);
+}
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const adminUser = await requireAdminAPI('view_user');

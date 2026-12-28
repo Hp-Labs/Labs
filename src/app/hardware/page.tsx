@@ -48,7 +48,7 @@ export default function HardwareToolkitPage() {
             placeholder="Search microcontrollers, SDRs, tools..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-[#06030c] border border-[rgba(191,95,255,0.2)] rounded-2xl py-3.5 pl-12 pr-4 text-white placeholder-gray-500 focus:outline-none focus:border-[#bf5fff] focus:ring-1 focus:ring-[#bf5fff] transition-all shadow-[0_4px_20px_rgba(0,0,0,0.3)]"
+            className="w-full bg-[#030406] border border-[rgba(191,95,255,0.2)] rounded-2xl py-3.5 pl-12 pr-4 text-white placeholder-gray-500 focus:outline-none focus:border-[#00B8FF] focus:ring-1 focus:ring-[#00B8FF] transition-all shadow-[0_4px_20px_rgba(0,0,0,0.3)]"
           />
         </div>
         

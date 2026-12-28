@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Navbar from '@/components/Navbar';
+import SiteFooter from '@/components/SiteFooter';
 import { SecurityMonitor } from '@/components/SecurityMonitor';
 import { Search, Shield, Zap, Globe, ArrowRight, Loader2, BookOpen, Clock, ExternalLink, AlertTriangle } from 'lucide-react';
 
@@ -81,14 +82,14 @@ export default function PublicDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--hp-bg)] flex flex-col font-sans">
+    <div className="hp-app-shell min-h-screen bg-[var(--hp-bg)] flex flex-col font-sans">
       <Navbar />
       
       <main className="flex-1 max-w-7xl w-full mx-auto px-6 py-24">
         <div className="mb-10 text-center">
-          <h1 className="text-4xl md:text-5xl font-extrabold text-[var(--hp-text)] tracking-tight mb-4 flex items-center justify-center gap-3">
-            <Globe className="text-[var(--hp-primary)]" size={40} />
-            HPLabs <span className="text-[var(--hp-primary)]">Public Hub</span>
+          <h1 className="font-display font-bold text-[#F8FAFC] tracking-tight mb-3 flex items-center justify-center gap-3">
+            <Globe className="text-[#38BDF8] w-7 h-7" />
+            HpLabs <span className="hp-text-gradient-labs">Public Hub</span>
           </h1>
           <p className="text-[var(--hp-text-muted)] max-w-2xl mx-auto">
             Open-access security intelligence and tools. No authentication required.
@@ -267,7 +268,7 @@ export default function PublicDashboard() {
                 <button 
                   type="submit" 
                   disabled={cweLoading}
-                  className="px-6 py-3 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-lg transition-colors flex items-center gap-2 disabled:opacity-50"
+                  className="px-6 py-3 bg-[#00B8FF] hover:bg-[#38BDF8] text-[#020811] text-white font-bold rounded-lg transition-colors flex items-center gap-2 disabled:opacity-50"
                 >
                   {cweLoading ? <Loader2 className="animate-spin" size={18} /> : 'Search'}
                 </button>
@@ -331,16 +332,7 @@ export default function PublicDashboard() {
         </div>
       </main>
 
-      <footer className="py-8 border-t border-[var(--hp-border)] bg-[var(--hp-bg)] mt-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="flex items-center gap-3">
-            <span className="text-lg font-bold tracking-tight text-[var(--hp-text)] font-mono">HpLabs</span>
-          </div>
-          <div className="text-[var(--hp-text-muted)] text-sm">
-            &copy; {new Date().getFullYear()} HpLabs. From <a href="https://hackerplus.in" target="_blank" rel="noopener noreferrer" className="text-[var(--hp-primary)] hover:underline">HackerPlus</a>.
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

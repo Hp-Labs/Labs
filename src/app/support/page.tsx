@@ -12,7 +12,7 @@ export default function SupportPage() {
         </h1>
         <div className="bg-[var(--hp-bg-3)] border border-[var(--hp-border)] rounded-xl p-8 text-center">
           <h2 className="text-xl text-white mb-4">Need Assistance?</h2>
-          <p className="text-[var(--hp-text-muted)] mb-6">Our Smart Support Agent can automatically diagnose and fix common lab issues, XP syncing, and session state problems.</p>
+          <p className="text-[var(--hp-text-muted)] mb-6">Our support team can rapidly diagnose and fix common platform issues, Protection % syncing, PoC review questions, and session state problems.</p>
           <p className="text-[var(--hp-text-muted)]">Click the support icon in the bottom right corner of your screen to get started.</p>
         </div>
       </div>

@@ -144,7 +144,7 @@ export const SEVERITY_CONFIG: Record<
   { label: string; color: string; bg: string; border: string; glow: string; cvssRange: string }
 > = {
   information: {
-    label: "Information",
+    label: "P5-Info",
     color: "text-blue-400",
     bg: "bg-blue-400/10",
     border: "border-blue-400/30",
@@ -152,7 +152,7 @@ export const SEVERITY_CONFIG: Record<
     cvssRange: "0.0",
   },
   low: {
-    label: "Low",
+    label: "P4-Low",
     color: "text-green-400",
     bg: "bg-green-400/10",
     border: "border-green-400/30",
@@ -160,7 +160,7 @@ export const SEVERITY_CONFIG: Record<
     cvssRange: "0.13.9",
   },
   medium: {
-    label: "Medium",
+    label: "P3-Medium",
     color: "text-yellow-400",
     bg: "bg-yellow-400/10",
     border: "border-yellow-400/30",
@@ -168,7 +168,7 @@ export const SEVERITY_CONFIG: Record<
     cvssRange: "4.06.9",
   },
   high: {
-    label: "High",
+    label: "P2-High",
     color: "text-orange-400",
     bg: "bg-orange-400/10",
     border: "border-orange-400/30",
@@ -176,7 +176,7 @@ export const SEVERITY_CONFIG: Record<
     cvssRange: "7.08.9",
   },
   critical: {
-    label: "Critical",
+    label: "P1-Critical",
     color: "text-red-400",
     bg: "bg-red-400/10",
     border: "border-red-400/30",

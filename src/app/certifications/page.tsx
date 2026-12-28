@@ -299,7 +299,7 @@ export default function CertificationsPage() {
                  CERTIFICATION ENGINE CURRENTLY LOCKED
               </div>
               <p style={{ fontSize: "12px", color: "var(--hp-text-muted)", marginTop: "2px", lineHeight: 1.5 }}>
-                Official HpLabs Certification exams unlock upon reaching 15,000 XP and completing all 5 severity tiers of your target domain. Practice labs remain available.
+                Official HpLabs Certification exams unlock upon completing all 5 severity tiers (P5-Info through P1-Critical) and reaching verified Protection % mastery in your target domain. Practice assessments remain available.
               </p>
             </div>
           </div>
@@ -332,7 +332,7 @@ export default function CertificationsPage() {
                 fontWeight: 800,
                 lineHeight: 1.1,
                 marginBottom: "12px",
-                background: "linear-gradient(135deg, var(--hp-text) 0%, #bf5fff 55%, #00e5ff 100%)",
+                background: "linear-gradient(135deg, var(--hp-text) 0%, #00B8FF 55%, #00e5ff 100%)",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
                 backgroundClip: "text",
@@ -536,7 +536,7 @@ export default function CertificationsPage() {
                                 color: "var(--hp-primary)",
                               }}
                             >
-                              {cert.currentXP.toLocaleString()} XP
+                              {cert.progress && typeof cert.progress === "object" ? `${Math.round(Object.values(cert.progress).reduce((a, b) => a + Number(b || 0), 0) / Math.max(1, Object.keys(cert.progress).length))}% mastery` : "In Progress"}
                             </span>
                           </div>
                         )}

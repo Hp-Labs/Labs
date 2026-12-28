@@ -70,86 +70,52 @@ const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_DURATION_MS = 24 * 60 * 60 * 1000; // 24 Hours in ms
 
 /**
- * Calculates dynamic badges and rank tag for a user based on XP & Certifications
+ * Calculates dynamic badge list for a researcher based on certifications (XP removed).
  */
 export function getUserBadgesAndRank(user: User): {
   primaryTag: string;
   rankColor: string;
   badgeList: { name: string; icon: string; color: string }[];
 } {
-  const xp = user.xp;
-  let primaryTag = "Script Kiddie";
-  let rankColor = "text-[var(--hp-text-muted)] border-gray-500/30 bg-gray-500/10";
+  const count = user.completedLabs?.length || 0;
+  let primaryTag = "Researcher";
+  let rankColor = "text-[#7DD3FC] border-[#00B8FF]/35 bg-[#00B8FF]/10";
 
-  if (xp >= 10000) {
-    primaryTag = " Legendary Operator";
-    rankColor = "text-red-400 border-red-500/40 bg-red-500/10 shadow-[0_0_15px_rgba(239,68,68,0.3)]";
-  } else if (xp >= 5000) {
-    primaryTag = " Elite Red Teamer";
-    rankColor = "text-orange-400 border-orange-500/40 bg-orange-500/10 shadow-[0_0_15px_rgba(251,146,60,0.3)]";
-  } else if (xp >= 2000) {
-    primaryTag = " Certified Pentester";
-    rankColor = "text-[var(--hp-primary)] border-[var(--hp-border-hover)] bg-[var(--hp-primary)]/10 shadow-[0_0_15px_var(--hp-primary)]";
-  } else if (xp >= 500) {
-    primaryTag = " Apprentice Hacker";
-    rankColor = "text-[#00e5ff] border-[#00e5ff]/40 bg-[#00e5ff]/10 shadow-[0_0_15px_rgba(0,229,255,0.3)]";
-  } else {
-    primaryTag = " Script Kiddie";
-    rankColor = "text-[var(--hp-text-muted)] border-gray-500/30 bg-gray-500/10";
+  if (count >= 20) {
+    primaryTag = "Principal Hunter";
+    rankColor = "text-[#FCA5A5] border-[#FF3358]/40 bg-[#FF3358]/10";
+  } else if (count >= 12) {
+    primaryTag = "Senior Hunter";
+    rankColor = "text-[#FDBA74] border-[#F97316]/40 bg-[#F97316]/10";
+  } else if (count >= 5) {
+    primaryTag = "Active Hunter";
+    rankColor = "text-[#C4B5FD] border-[#8B5CF6]/40 bg-[#8B5CF6]/10";
   }
 
   const badgeList = [
-    { name: primaryTag, icon: "", color: rankColor }
+    { name: primaryTag, icon: "", color: rankColor },
   ];
 
-  if (user.certifications?.includes("HPL-WebPT") || xp >= 1500) {
-    badgeList.push({ name: "HPL-WebPT", icon: "", color: "text-[var(--hp-primary)] border-[var(--hp-border)] bg-[var(--hp-primary)]/10" });
+  if (user.certifications?.includes("HPL-WebPT")) {
+    badgeList.push({ name: "HPL-WebPT", icon: "", color: "text-[#C4B5FD] border-[#8B5CF6]/35 bg-[#8B5CF6]/10" });
   }
-  if (user.certifications?.includes("HPL-NetPT") || xp >= 3000) {
-    badgeList.push({ name: "HPL-NetPT", icon: "", color: "text-[#00e5ff] border-[#00e5ff]/30 bg-[#00e5ff]/10" });
+  if (user.certifications?.includes("HPL-NetPT")) {
+    badgeList.push({ name: "HPL-NetPT", icon: "", color: "text-[#7DD3FC] border-[#00B8FF]/35 bg-[#00B8FF]/10" });
   }
-  if (user.certifications?.includes("HPL-CloudPT") || xp >= 6000) {
-    badgeList.push({ name: "HPL-CloudPT", icon: "", color: "text-blue-400 border-blue-500/30 bg-blue-500/10" });
+  if (user.certifications?.includes("HPL-CloudPT")) {
+    badgeList.push({ name: "HPL-CloudPT", icon: "", color: "text-[#6EE7B7] border-[#10B981]/35 bg-[#10B981]/10" });
   }
 
   return { primaryTag, rankColor, badgeList };
 }
 
 /**
- * Checks & updates user daily login streak.
- * Deducts -50 XP penalty if user missed a day!
+ * Daily XP streak penalties have been permanently removed.
  */
 function checkAndApplyDailyStreak(u: User): User {
-  const today = new Date().toISOString().split("T")[0];
-  if (u.lastLoginDate === today) {
-    return u; // Already evaluated today
-  }
-
-  const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().split("T")[0];
-
-  let newStreak = u.loginStreak || 0;
-  let newXP = u.xp;
-  let notice: string | undefined = undefined;
-
-  if (u.lastLoginDate === yesterday) {
-    // Consecutive login -> Increment streak!
-    newStreak += 1;
-  } else if (u.lastLoginDate && u.lastLoginDate !== today) {
-    // Missed 1+ days -> Apply streak loss & -50 XP penalty!
-    newStreak = 1;
-    const penalty = 50;
-    newXP = Math.max(0, u.xp - penalty);
-    notice = ` Inactivity Penalty Applied! You missed logging in yesterday. Your streak reset to 1 day and -${penalty} XP was deducted. Log in daily to maintain your streak & protect your XP!`;
-  } else {
-    newStreak = 1;
-  }
-
   return {
     ...u,
-    loginStreak: newStreak,
-    lastLoginDate: today,
-    xp: newXP,
-    streakPenaltyNotice: notice,
+    streakPenaltyNotice: undefined,
   };
 }
 
@@ -160,7 +126,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [progressionConfig, setProgressionConfig] = useState<any>(null);
 
     const fetchSession = () => {
-      fetch(`/api/auth/session?admin=${window.location.pathname.startsWith('/hplabs') || window.location.pathname.startsWith('/hp-')}`, { cache: "no-store" })
+      fetch(`/api/auth/session?admin=${window.location.pathname.startsWith('/admin') || window.location.pathname.startsWith('/hp-')}`, { cache: "no-store" })
         .then(res => res.json())
         .then(data => {
           if (data.authenticated && data.user) {
@@ -344,49 +310,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch {}
   };
 
-  const addXP = (amount: number) => {
-    if (!user) return;
-    const updated = { ...user, xp: user.xp + amount };
-    persistUser(updated);
+  const addXP = (_amount: number) => {
+    // XP system removed — progress is tracked strictly via verified findings and Protection %.
   };
 
-  
-  const checkDailyBonusAvailable = async () => {
-    if (!user) return false;
-    try {
-      const res = await fetch(`/api/users/daily-bonus?userId=${user.id}`);
-      const data = await res.json();
-      return data.available === true;
-    } catch {
-      return false;
-    }
-  };
+  const checkDailyBonusAvailable = async () => false;
 
-  const claimDailyBonus = async () => {
-    if (!user) return { success: false, message: "Not logged in", xpAdded: 0 };
-    
-    try {
-      const res = await fetch("/api/users/daily-bonus", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: user.id })
-      });
-      const data = await res.json();
-      
-      if (data.success) {
-        const today = new Date().toISOString().split("T")[0];
-        const updated: User = {
-          ...user,
-          xp: user.xp + data.xpAdded,
-          dailyBonusClaimedDate: today,
-        };
-        persistUser(updated);
-      }
-      return data;
-    } catch (error) {
-      return { success: false, message: "Network error", xpAdded: 0 };
-    }
-  };
+  const claimDailyBonus = async () => ({
+    success: false,
+    message: "Daily XP rewards have been disabled.",
+    xpAdded: 0,
+  });
 
   const [dailyModalSeen, setDailyModalSeen] = useState(false);
   const markModalSeen = () => setDailyModalSeen(true);
@@ -440,13 +374,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const isSeverityUnlocked = (domain: string, severity: string): boolean => {
     if (!user) return false;
     if (user.isAdmin) return true;
-    
-    // Check XP requirements first
-    const reqXP = SEVERITY_XP_GATES[severity] || 0;
-    const meetsXP = user.xp >= reqXP;
-    if (!meetsXP) return false;
 
-    // Evaluate plan-based entitlements
+    // XP gates have been removed — evaluate plan-based entitlements only.
     const isPremiumValid = user.premiumUntil ? Number(user.premiumUntil) > Date.now() : false;
     const plan = (isPremiumValid && (user as any).plan) ? (user as any).plan : 'FREE';
 
@@ -464,19 +393,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const unlockSeverityTier = (domain: string, severity: string) => {
     if (!user) return { success: false, message: "Not logged in" };
-    
-    // Strict validation via fetched config
+
+    // XP gates removed; validate only prerequisite findings when configured.
     const req = progressionConfig?.[severity] || SEVERITY_UNLOCK_REQUIREMENTS[severity as keyof typeof SEVERITY_UNLOCK_REQUIREMENTS];
     if (req) {
-      if (user.xp < req.minXP) {
-        return { success: false, message: `Insufficient XP! You need ${req.minXP} XP to unlock this tier.` };
-      }
-      
       const prevSev = req.previousSeverity;
       if (prevSev && req.minLabsCompleted && req.minLabsCompleted > 0) {
         const prevCompletedCount = (user.completedLevels?.[`${domain}-${prevSev}`] || []).length;
         if (prevCompletedCount < req.minLabsCompleted) {
-          return { success: false, message: `Must complete at least ${req.minLabsCompleted} lab(s) in the ${prevSev} tier first!` };
+          return { success: false, message: `Must complete at least ${req.minLabsCompleted} finding(s) in the ${prevSev} tier first!` };
         }
       }
     }
@@ -497,7 +422,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { success: true, message: ` Congratulations! ${severity.toUpperCase()} Severity Tier is now Unlocked!` };
   };
 
-  const getSeverityXPRequirement = (severity: string) => SEVERITY_XP_GATES[severity] ?? 0; const upgradeToPremium = (tierId: string | number) => { return true; };
+  const getSeverityXPRequirement = (_severity: string) => 0; const upgradeToPremium = (tierId: string | number) => { return true; };
 
   const getCompletedCount = (domain: string, severity: string) =>
     (user?.completedLevels?.[`${domain}-${severity}`] || []).length;

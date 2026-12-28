@@ -193,14 +193,14 @@ export function getPasswordResetEmail(resetToken: string): string {
 
 export function getWelcomeEmail(username: string): string {
   return BASE_TEMPLATE(`
-    <p>Welcome to <strong>HackerPlus Labs</strong>, <strong>${username}</strong>! 🎉</p>
-    <p>Your account has been verified and activated. You're now ready to start hacking real targets.</p>
-    <p>Here's what you can do on HPLabs:</p>
-    <p>• Access <strong>200+ real vulnerability labs</strong> across 15+ attack domains</p>
-    <p>• Earn <strong>XP</strong> and level up from Script Kiddie to Legend</p>
-    <p>• Explore vulnerabilities spanning <strong>56 years</strong> of CVE history</p>
-    <p>• Use your own <strong>Kali or Parrot OS</strong> — no browser VMs</p>
-  `, '<a href="https://hplabs.in/dashboard" class="cta-button">Start Hacking →</a>');
+    <p>Welcome to <strong>HackerPlus Labs</strong>, <strong>${username}</strong>!</p>
+    <p>Your account has been verified and activated. You are now ready to test the live shared target <strong>hpvuln.in</strong>.</p>
+    <p>Here is what you can do on HpLabs:</p>
+    <p>• Assess <strong>27 canonical vulnerability classes</strong> across 6 real-world categories</p>
+    <p>• Submit full PoC screenshots and verify cryptographic payloads mathematically</p>
+    <p>• Track your individual <strong>0%–100% Protection Twin</strong> with P1–P5 triage buckets</p>
+    <p>• Use your own toolkit (Burp Suite, curl, Python, DevTools) — no browser VMs required</p>
+  `, '<a href="https://hplabs.in/dashboard" class="cta-button">Open Workspace →</a>');
 }
 
 // ── Payment Email Templates ───────────────────────────────────
@@ -282,7 +282,7 @@ export function getSubscriptionExpiryReminderEmail(username: string, plan: strin
       <div class="info-row"><span class="info-label">Plan</span><span class="info-value">${plan}</span></div>
       <div class="info-row"><span class="info-label">Expiry Date</span><span class="info-value">${expiryDate}</span></div>
     </div>
-    <p>Renew now to maintain uninterrupted access to all premium labs. Your progress and XP are always saved.</p>
+    <p>Renew now to maintain uninterrupted access. Your verified findings and Protection % are always saved.</p>
   `, '<a href="https://hplabs.in/premium" class="cta-button">Renew Subscription →</a>');
 }
 
@@ -290,7 +290,7 @@ export function getSubscriptionExpiredEmail(username: string, plan: string): str
   return BASE_TEMPLATE(`
     <p>Hello <strong>${username}</strong>,</p>
     <p>Your HPLabs <strong>${plan}</strong> subscription has expired.</p>
-    <p>Don't worry — your account, XP, lab history, and progress are all safely preserved.</p>
+    <p>Don't worry — your account, verified findings, and Protection % progress are all safely preserved.</p>
     <p>You can continue using <strong>FREE tier</strong> labs, or upgrade to regain access to premium features.</p>
   `, '<a href="https://hplabs.in/premium" class="cta-button">View Plans →</a>');
 }
@@ -327,7 +327,7 @@ export function getCollaborationExpiredEmail(username: string, organization: str
   return BASE_TEMPLATE(`
     <p>Hello <strong>${username}</strong>,</p>
     <p>Your sponsored HPLabs access through <strong>${organization}</strong> has expired.</p>
-    <p>Your account, XP, lab history, and all progress are safely preserved. You can continue on the FREE tier or upgrade to a personal plan.</p>
+    <p>Your account, verified findings, and Protection % progress are safely preserved. You can continue on the FREE tier or upgrade to a personal plan.</p>
   `, '<a href="https://hplabs.in/premium" class="cta-button">View Plans →</a>');
 }
 
@@ -363,16 +363,12 @@ export function getSecurityAlertEmail(username: string, event: string, ipAddress
 
 // ── Lab Completion Template ───────────────────────────────────
 
-export function getLabCompletionEmail(username: string, labName: string, xpAwarded: number, totalXP: number): string {
+export function getLabCompletionEmail(username: string, labName: string, _xpAwarded: number, _totalXP: number): string {
   return BASE_TEMPLATE(`
-    <p>Congratulations, <strong>${username}</strong>! 🏆</p>
-    <p>You successfully completed the lab: <strong>${labName}</strong></p>
-    <div style="margin: 20px 0;">
-      <div class="info-row"><span class="info-label">XP Earned</span><span class="info-value"><span class="badge">+${xpAwarded} XP</span></span></div>
-      <div class="info-row"><span class="info-label">Total XP</span><span class="info-value">${totalXP} XP</span></div>
-    </div>
-    <p>Keep hacking to climb the leaderboard and unlock new tiers!</p>
-  `, '<a href="https://hplabs.in/labs" class="cta-button">Next Lab →</a>');
+    <p>Congratulations, <strong>${username}</strong>!</p>
+    <p>Your finding has been confirmed: <strong>${labName}</strong></p>
+    <p>Check your individual Protection % tracker and P1–P5 findings buckets in HpLabs.</p>
+  `, '<a href="https://hplabs.in/protection" class="cta-button">View Protection % →</a>');
 }
 
 
@@ -387,4 +383,69 @@ export async function sendCollabActivationCode(opts: { to: string; studentName: 
   const { to, studentName, partnerName, plan, durationMonths, code } = opts;
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"/><style>body{margin:0;padding:0;background:#0a0a0a;font-family:'Courier New',monospace;color:#e0e0e0}.wrap{max-width:520px;margin:40px auto;background:#111;border:1px solid #1e1e1e;border-radius:16px;overflow:hidden}.header{background:#0a0a0a;border-bottom:1px solid #1e1e1e;padding:28px 32px;text-align:center}.logo{color:#00ff41;font-size:22px;font-weight:bold;letter-spacing:2px}.sub{color:#555;font-size:11px;margin-top:4px}.body{padding:32px}.code-box{background:#0a0a0a;border:2px solid #00ff41;border-radius:12px;padding:28px;text-align:center;margin:24px 0}.code-val{font-size:36px;font-weight:bold;color:#00ff41;letter-spacing:8px}.expiry{font-size:11px;color:#f59e0b;margin-top:12px}.cta{display:block;text-align:center;background:#00ff41;color:#000;font-weight:bold;font-size:14px;padding:14px 28px;border-radius:10px;text-decoration:none;margin:24px 0}.footer{border-top:1px solid #1e1e1e;padding:20px 32px;text-align:center;font-size:11px;color:#333}</style></head><body><div class="wrap"><div class="header"><div class="logo">HPLABS</div><div class="sub">PARTNER ACCESS PORTAL</div></div><div class="body"><p style="font-size:16px;color:#ccc">Hello, <strong style="color:#fff">${studentName}</strong></p><p style="font-size:13px;color:#aaa">Your enrollment via <strong style="color:#fff">${partnerName}</strong> is verified. Your activation code:</p><div class="code-box"><div style="font-size:11px;color:#555;letter-spacing:2px;margin-bottom:12px">YOUR ACTIVATION CODE</div><div class="code-val">${code}</div><div class="expiry">Expires in 30 minutes</div></div><p style="font-size:12px;color:#f59e0b;background:#1a1000;border:1px solid #f59e0b30;border-radius:8px;padding:12px">Do NOT share this code. It is locked to your email and roll number.</p><p style="font-size:13px;color:#aaa">Plan: <strong style="color:#00ff41">${plan}</strong> for <strong style="color:#00ff41">${durationMonths} months</strong></p><a href="https://hplabs.in/redeem?tab=institute" class="cta">Activate My Plan</a></div><div class="footer">HpLabs &middot; hplabs.in</div></div></body></html>`;
   await sendEmail({ to, subject: `[${code}] HpLabs Activation Code - Expires in 30min`, html, idempotencyKey: `collab_code_${to}_${code}`, eventType: 'collab_activation_code' });
+}
+
+export async function sendCollabApprovalCodeEmail(opts: {
+  to: string;
+  fullName: string;
+  organizationName: string;
+  code: string;
+  durationMonths: number;
+  expiresAt: number;
+}): Promise<boolean> {
+  const esc = (s: string) =>
+    s.replace(/[&<>"']/g, (ch) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch] || ch)
+    );
+  const expiryStr = new Date(opts.expiresAt).toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+  const html = BASE_TEMPLATE(
+    `
+    <p>Hello <strong>${esc(opts.fullName)}</strong>,</p>
+    <p>Your PRO coupon code for <strong>HpLabs</strong> is ready.</p>
+    <div style="margin:24px 0;padding:24px;border-radius:12px;background:#07090E;border:1px solid rgba(0,184,255,0.4);text-align:center;">
+      <div style="font-size:11px;font-family:monospace;color:#7DD3FC;letter-spacing:2px;margin-bottom:10px;">YOUR PRO COUPON CODE</div>
+      <div style="font-size:24px;font-weight:700;font-family:monospace;color:#F8FAFC;letter-spacing:2px;">${esc(opts.code)}</div>
+      <div style="font-size:12px;color:#B8C5D8;margin-top:10px;">Valid for <strong>${opts.durationMonths} month${opts.durationMonths === 1 ? "" : "s"}</strong> of PRO access · Redeem before ${expiryStr}</div>
+    </div>
+    <p style="font-size:13px;color:#D8E2F0;">How to activate: sign in to HpLabs using this exact email address (<strong>${esc(opts.to)}</strong>), open the Plans page, and enter the code above under <em>Have a Coupon Code?</em>.</p>
+    <div className="security-warning">This single-use code is locked to ${esc(opts.to)}. Do not share it.</div>
+    `,
+    '<a href="https://hplabs.in/pricing#redeem" class="cta-button">Redeem Coupon Code →</a>'
+  );
+  return sendEmail({
+    to: opts.to,
+    subject: `Your HpLabs PRO Coupon Code`,
+    html,
+    idempotencyKey: `collab_approval_${opts.to}_${opts.code}`,
+    eventType: "collab_request_approved",
+  });
+}
+
+export async function sendCollabRejectionEmail(opts: {
+  to: string;
+  fullName: string;
+  organizationName: string;
+  reason?: string;
+}): Promise<boolean> {
+  const esc = (s: string) =>
+    s.replace(/[&<>"']/g, (ch) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch] || ch)
+    );
+  const html = BASE_TEMPLATE(`
+    <p>Hello <strong>${esc(opts.fullName)}</strong>,</p>
+    <p>We reviewed your partner access request for <strong>${esc(opts.organizationName)}</strong>, but we could not approve it right now.</p>
+    ${opts.reason ? `<div class="security-warning"><strong>Reason:</strong> ${esc(opts.reason)}</div>` : ""}
+    <p style="font-size:13px;color:#D8E2F0;">Please verify your enrollment details with your college or institute coordinator and submit a fresh request anytime.</p>
+  `);
+  return sendEmail({
+    to: opts.to,
+    subject: `Update on Your HpLabs Partner Request (${opts.organizationName})`,
+    html,
+    idempotencyKey: `collab_reject_${opts.to}_${Date.now()}`,
+    eventType: "collab_request_rejected",
+  });
 }

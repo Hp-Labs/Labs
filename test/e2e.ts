@@ -5,7 +5,6 @@ import { grantEntitlement, recalculateUserAccess, processCollaborationExpiries, 
 import { createCollaborationBatch, addCollaborationStudents, getStudentsForBatch, redeemCollabCoupon, checkAndActivateStudent } from "../src/lib/services/collaborationStore";
 import * as emailService from "../src/lib/services/emailService";
 import crypto from "crypto";
-import { runSmartEngineIteration } from "../src/lib/services/smartEngine";
 
 const results: Record<string, "PASS" | "FAIL" | "BLOCKED"> = {};
 

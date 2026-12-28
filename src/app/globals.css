@@ -1,305 +1,228 @@
 @import "tailwindcss";
 
-:root {
-  /* ── Purple Team Palette (Shared/Adaptive) ── */
-  --hp-primary:  #9333ea;       /* Slightly darker purple for better contrast in light mode */
-  --hp-primary-dim: #7e22ce;    
-  --hp-secondary: #d946ef;      
-  --hp-cyan:     #0891b2;       
-  --hp-red:      #dc2626;
-  --hp-orange:   #ea580c;
-  --hp-green:    #9333ea;       
+/* Legacy variables mapped strictly to HackerPlus Obsidian Dual-Spectrum palette (labs) */
+:root,
+.dark,
+html[data-hp-site="labs"] {
+  --hp-bg: #030406;
+  --hp-bg-2: #07090E;
+  --hp-bg-3: #101622;
+  --hp-bg-surface: #0B0F17;
+  --hp-surface: #0B0F17;
+  --hp-surface-2: #101622;
+  --hp-surface-3: #151D2E;
 
-  /* Backgrounds */
-  --hp-bg:       #f8fafc;       /* Light gray-blue background */
-  --hp-bg-2:     #ffffff;       /* Pure white for cards */
-  --hp-bg-3:     #f1f5f9;       /* Alternate light bg */
-  
-  /* Text */
-  --hp-text:     #0f172a;       /* Dark slate for main text */
-  --hp-text-muted: #334155;     /* Darker slate for secondary text */
+  --hp-primary: #00B8FF;
+  --hp-primary-dim: #0EA5E9;
+  --hp-secondary: #8B5CF6;
+  --hp-cyan: #38BDF8;
+  --hp-blue: #00B8FF;
+  --hp-purple: #8B5CF6;
+  --hp-red: #FF3358;
+  --hp-orange: #F97316;
+  --hp-green: #10B981;
 
-  /* Borders & Glass */
-  --hp-border:       rgba(147, 51, 234, 0.15);
-  --hp-border-hover: rgba(147, 51, 234, 0.35);
-  --hp-card-bg:      rgba(255, 255, 255, 0.8);
-  --hp-card-bg-gradient: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(245, 245, 248, 0.9));
+  --hp-white: #FFFFFF;
+  --hp-ink: #F8FAFC;
+  --hp-text: #E2E8F0;
+  --hp-text-body: #D8E2F0;
+  --hp-text-muted: #B8C5D8;
+  --hp-muted: #B8C5D8;
+  --hp-muted-2: #94A3B8;
 
-  --font-inter: var(--font-inter);
-  --font-mono:  var(--font-mono);
+  --hp-border: rgba(255, 255, 255, 0.10);
+  --hp-border-hover: rgba(0, 184, 255, 0.42);
+  --hp-card-bg: #0B0F17;
+  --hp-card-bg-gradient: linear-gradient(180deg, #101622 0%, #0B0F17 100%);
+  --font-space-grotesk: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-inter: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-jetbrains-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+  color-scheme: dark;
 }
 
-.dark {
-  /* ── Purple Team Palette (Dark) ── */
-  --hp-primary:  #bf5fff;       
-  --hp-primary-dim: #9333ea;    
-  --hp-secondary: #e040fb;      
-  --hp-cyan:     #00e5ff;       
-  --hp-red:      #ff2d2d;
-  --hp-orange:   #ff6b00;
-  --hp-green:    #bf5fff;       
-
-  /* Backgrounds */
-  --hp-bg:       #06030c;       
-  --hp-bg-2:     #0c0614;
-  --hp-bg-3:     #110820;
-
-  /* Text */
-  --hp-text:     #ffffff;       
-  --hp-text-muted: #9ca3af;     
-
-  /* Borders & Glass */
-  --hp-border:       rgba(191, 95, 255, 0.12);
-  --hp-border-hover: rgba(191, 95, 255, 0.35);
-  --hp-card-bg:      rgba(17, 8, 32, 0.9);
-  --hp-card-bg-gradient: linear-gradient(135deg, rgba(17, 8, 32, 0.9), rgba(12, 6, 20, 0.9));
-}
-
-/* Global Transition for Hyprland-like smoothness */
 *, *::before, *::after {
-  transition-property: background-color, border-color, color, fill, stroke, box-shadow, background-image;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  transition-duration: 300ms;
-}
-
-* {
   box-sizing: border-box;
 }
 
 html {
+  background-color: #030406;
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
-  background: var(--hp-bg);
-  color: var(--hp-text);
-  font-family: var(--font-inter), system-ui, sans-serif;
+  background-color: #030406;
+  color: #E2E8F0;
+  font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* ── Scrollbar ── */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #0c0614; }
+.font-display {
+  font-family: var(--font-space-grotesk), 'Space Grotesk', 'Inter', sans-serif;
+}
+
+.font-mono {
+  font-family: var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+/* Balanced scrollbar */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: #07090E; }
 ::-webkit-scrollbar-thumb {
-  background: rgba(191, 95, 255, 0.25);
+  background: rgba(56, 189, 248, 0.28);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(191, 95, 255, 0.5);
+  background: rgba(0, 184, 255, 0.5);
 }
 
-/* ── Font ── */
-.font-mono { font-family: var(--font-mono), monospace; }
-
-/* ── Glow effects ── */
-.glow-green {
-  box-shadow: 0 0 20px rgba(191, 95, 255, 0.2), 0 0 50px rgba(191, 95, 255, 0.08);
+/* Scoped prose link treatment — never overrides buttons */
+.hp-prose a:not(.btn) {
+  color: #38BDF8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-.glow-green-text {
-  text-shadow: 0 0 20px rgba(191, 95, 255, 0.7);
-}
-.glow-purple {
-  box-shadow: 0 0 24px rgba(191, 95, 255, 0.25), 0 0 60px rgba(191, 95, 255, 0.08);
-}
-.glow-cyan {
-  box-shadow: 0 0 20px rgba(0, 229, 255, 0.15), 0 0 40px rgba(0, 229, 255, 0.05);
-}
-.glow-red {
-  box-shadow: 0 0 20px rgba(255, 45, 45, 0.2), 0 0 40px rgba(255, 45, 45, 0.1);
+.hp-prose a:not(.btn):hover {
+  color: #7DD3FC;
 }
 
-/* ── Purple grid background ── */
+/* Dark obsidian native form controls & options */
+input, textarea, select {
+  color-scheme: dark;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #94A3B8;
+  opacity: 1;
+}
+select option,
+select optgroup {
+  background-color: #0B0F17;
+  color: #F8FAFC;
+}
+
+/* App surface card primitives */
+.lab-card,
+.hp-obsidian-card {
+  background: linear-gradient(180deg, #101622 0%, #0B0F17 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.lab-card:hover,
+.hp-obsidian-card-hover:hover {
+  border-color: rgba(0, 184, 255, 0.38);
+  box-shadow: 0 28px 70px -24px rgba(0, 184, 255, 0.16), inset 0 1px 0 rgba(56, 189, 248, 0.12);
+}
+
+/* Compact headings and paragraphs inside app dashboards (protects against unlayered marketing clamp sizes in hp-theme.css) */
+.hp-app-shell h1 { font-size: clamp(1.65rem, 2.8vw, 2.35rem); line-height: 1.15; letter-spacing: -0.03em; color: #F8FAFC; }
+.hp-app-shell h2 { font-size: clamp(1.15rem, 1.8vw, 1.45rem); line-height: 1.25; letter-spacing: -0.02em; color: #F8FAFC; }
+.hp-app-shell h3 { font-size: 1rem; line-height: 1.35; letter-spacing: -0.015em; color: #F8FAFC; }
+.hp-app-shell p { color: #D8E2F0; font-size: 0.9rem; line-height: 1.62; }
+
+/* Subtle engineering grid */
 .bg-grid {
   background-image:
-    linear-gradient(rgba(191, 95, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(191, 95, 255, 0.04) 1px, transparent 1px);
-  background-size: 40px 40px;
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 56px 56px;
 }
 
-/* ── Terminal cursor blink ── */
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-.cursor-blink::after {
-  content: '█';
-  animation: blink 1s infinite;
-  color: var(--hp-primary);
+.hp-glow-blue {
+  box-shadow: 0 0 28px rgba(0, 184, 255, 0.18), 0 0 64px rgba(139, 92, 246, 0.08);
 }
 
-/* ── Scan line ── */
-@keyframes scanline {
-  0%   { transform: translateY(-100%); }
-  100% { transform: translateY(100vh); }
-}
-.scanline {
-  position: fixed;
-  top: 0; left: 0;
-  width: 100%;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, rgba(191, 95, 255, 0.07), transparent);
-  animation: scanline 8s linear infinite;
-  pointer-events: none;
-  z-index: 9999;
+.hp-text-gradient-labs {
+  background: linear-gradient(95deg, #00B8FF 0%, #38BDF8 45%, #8B5CF6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
-/* ── Pulse ring ── */
-@keyframes pulse-ring {
-  0%   { transform: scale(1); opacity: 0.8; }
-  100% { transform: scale(1.5); opacity: 0; }
+/* Balanced logo sizing rules aligned with hackerplus.in */
+.hp-logo-nav-img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  display: block;
 }
-.pulse-ring { animation: pulse-ring 2s ease-out infinite; }
-
-/* ── Matrix rain fall ── */
-@keyframes matrix-fall {
-  0%   { transform: translateY(-100px); opacity: 0; }
-  10%  { opacity: 1; }
-  90%  { opacity: 1; }
-  100% { transform: translateY(100vh); opacity: 0; }
+.hp-logo-footer-img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  display: block;
 }
-
-/* ── Lab card ── */
-.lab-card {
-  transition: all 0.3s ease;
-  border: 1px solid var(--hp-border);
-  background: var(--hp-card-bg-gradient);
-}
-.lab-card:hover {
-  border-color: var(--hp-border-hover);
-  box-shadow: 0 0 30px rgba(191, 95, 255, 0.1), inset 0 0 30px rgba(191, 95, 255, 0.03);
-  transform: translateY(-2px);
-}
-.lab-card-active {
-  border-color: rgba(191, 95, 255, 0.35);
-  background: var(--hp-card-bg-gradient);
+@media (max-width: 768px) {
+  .hp-logo-nav-img {
+    width: 28px;
+    height: 28px;
+  }
 }
 
-/* ── Shimmer ── */
-@keyframes shimmer {
-  0%   { background-position: -200% center; }
-  100% { background-position: 200% center; }
+/* Obsidian glass 44x44 mobile menu button */
+.hp-mobile-menu-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 10px;
+  background: rgba(11, 15, 23, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #F8FAFC;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease, border-color 0.2s ease;
 }
-.shimmer {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(191, 95, 255, 0.12) 50%,
-    transparent 100%
-  );
-  background-size: 200% auto;
-  animation: shimmer 3s linear infinite;
+@media (min-width: 1280px) {
+  .hp-mobile-menu-btn {
+    display: none;
+  }
 }
-
-/* ── Status badges ── */
-.badge-active {
-  background: rgba(191, 95, 255, 0.12);
-  border: 1px solid rgba(191, 95, 255, 0.35);
-  color: #bf5fff;
-}
-.badge-new {
-  background: rgba(224, 64, 251, 0.12);
-  border: 1px solid rgba(224, 64, 251, 0.35);
-  color: #e040fb;
-}
-.badge-upcoming {
-  background: rgba(0, 229, 255, 0.08);
-  border: 1px solid rgba(0, 229, 255, 0.25);
-  color: #00e5ff;
+.hp-mobile-menu-btn:hover,
+.hp-mobile-menu-btn:focus-visible {
+  background: rgba(16, 22, 34, 0.96);
+  border-color: rgba(0, 184, 255, 0.45);
+  outline: none;
 }
 
-/* ── XP Bar ── */
-.xp-bar {
-  background: linear-gradient(90deg, #9333ea, #bf5fff, #e040fb);
-  box-shadow: 0 0 12px rgba(191, 95, 255, 0.5);
-  transition: width 1s ease;
-}
-
-/* ── Buttons ── */
-.btn-primary {
-  background: linear-gradient(135deg, rgba(191, 95, 255, 0.18), rgba(191, 95, 255, 0.06));
-  border: 1px solid rgba(191, 95, 255, 0.45);
-  color: #bf5fff;
-  transition: all 0.3s ease;
-}
-.btn-primary:hover {
-  background: linear-gradient(135deg, rgba(191, 95, 255, 0.3), rgba(191, 95, 255, 0.12));
-  box-shadow: 0 0 22px rgba(191, 95, 255, 0.25);
-  transform: translateY(-1px);
-}
-.btn-danger {
-  background: linear-gradient(135deg, rgba(255, 45, 45, 0.15), rgba(255, 45, 45, 0.05));
-  border: 1px solid rgba(255, 45, 45, 0.4);
-  color: #ff2d2d;
-  transition: all 0.3s ease;
-}
-.btn-danger:hover {
-  background: rgba(255, 45, 45, 0.25);
-  box-shadow: 0 0 20px rgba(255, 45, 45, 0.2);
-}
-
-/* ── Step indicators ── */
-.step-active {
-  border-color: #bf5fff;
-  background: rgba(191, 95, 255, 0.12);
-  color: #bf5fff;
-}
-.step-done {
-  border-color: rgba(191, 95, 255, 0.35);
-  background: rgba(191, 95, 255, 0.06);
-  color: rgba(191, 95, 255, 0.55);
-}
-.step-locked {
-  border-color: rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.02);
-  color: rgba(255, 255, 255, 0.18);
-}
-
-/* ── Notification dot ── */
-@keyframes ping {
-  75%, 100% { transform: scale(2); opacity: 0; }
-}
-.notif-ping { animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite; }
-
-/* ── Timeline connector ── */
-.timeline-line {
-  background: linear-gradient(180deg,
-    rgba(191, 95, 255, 0.6) 0%,
-    rgba(224,  64, 251, 0.4) 50%,
-    rgba(0, 229, 255, 0.2) 100%
-  );
-}
-
-/* ── Ambient purple glow (hero sections) ── */
-.ambient-purple {
-  background: radial-gradient(ellipse 80% 40% at 50% 0%, rgba(147, 51, 234, 0.12) 0%, transparent 70%);
-}
-.ambient-purple-side {
-  background:
-    radial-gradient(ellipse 50% 60% at 0% 50%, rgba(191, 95, 255, 0.06) 0%, transparent 60%),
-    radial-gradient(ellipse 50% 60% at 100% 50%, rgba(224, 64, 251, 0.04) 0%, transparent 60%);
-}
-
-/* Admin Theme Overrides (God Mode) */
+/* Admin theme preserved cleanly in dark obsidian + amber accent */
 .admin-theme {
-  --hp-primary: #f59e0b;
-  --hp-primary-dim: #d97706;
-  --hp-secondary: #f43f5e;
-  --hp-cyan: #06b6d4;
-  --hp-red: #e11d48;
-  --hp-orange: #f97316;
-  --hp-green: #10b981;
-
-  --hp-bg: #09090b;
-  --hp-bg-2: #18181b;
-  --hp-bg-3: #27272a;
-  
-  --hp-text: #fafafa;
-  --hp-text-muted: #a1a1aa;
-
-  --hp-border: rgba(245, 158, 11, 0.2);
+  --hp-primary: #F59E0B;
+  --hp-primary-dim: #D97706;
+  --hp-secondary: #8B5CF6;
+  --hp-cyan: #38BDF8;
+  --hp-red: #FF3358;
+  --hp-orange: #F97316;
+  --hp-green: #10B981;
+  --hp-bg: #030406;
+  --hp-bg-2: #07090E;
+  --hp-bg-3: #101622;
+  --hp-card-bg: #0B0F17;
+  --hp-text: #F8FAFC;
+  --hp-text-muted: #B8C5D8;
+  --hp-border: rgba(245, 158, 11, 0.22);
   --hp-border-hover: rgba(245, 158, 11, 0.5);
-  --hp-card-bg: rgba(24, 24, 27, 0.8);
-  --hp-card-bg-gradient: linear-gradient(135deg, rgba(24, 24, 27, 0.9), rgba(9, 9, 11, 0.9));
+  background-color: #030406;
+  color: #E2E8F0;
 }
 
+/* Smooth reveal fallback */
+.reveal {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes hp-pulse-soft {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.85); }
+}
+.hp-dot-pulse {
+  animation: hp-pulse-soft 2s ease-in-out infinite;
+}

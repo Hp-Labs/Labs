@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+---
+title: HpLabs
+colorFrom: blue
+colorTo: purple
+sdk: docker
+app_port: 7860
+pinned: false
+short_description: End-to-end VAPT hunting platform for hpvuln.in by HackerPlus
+---
 
-## Getting Started
+# HpLabs — End-to-End VAPT Platform
 
-First, run the development server:
+Built by [HackerPlus](https://www.hackerplus.in) for hands-on vulnerability assessment and PoC verification against the live shared target [hpvuln.in](https://hpvuln.in).
+
+> **Status:** Active Development — Testing Preview.
+
+## Hugging Face Spaces (Docker) Deployment
+
+- Uses **Docker** (`Dockerfile`) listening on port `7860` as non-root UID `1000`.
+- Next.js runs in `output: "standalone"` mode with `better-sqlite3`, `jimp`, and `tesseract.js` bundled cleanly.
+- **Note on Free Space Storage:** Free Hugging Face Spaces use ephemeral container storage, so `/app/data/hplabs.db` resets when the Space restarts or rebuilds. Use Hugging Face Spaces for development and functional testing; attach a persistent volume (e.g., AWS EC2 EBS) when moving to production.
+
+## Optional Environment Variables (Space Secrets)
+
+- `GEMINI_API_KEY` — Recommended: enables multimodal **Gemini Vision AI** (`gemini-2.5-flash`) to inspect annotated PoC images, zoomed marked ROI boxes, video keyframes, impact, and remediation.
+- `OPENAI_API_KEY` — Optional fallback multimodal Vision AI (`gpt-4o-mini`) if `GEMINI_API_KEY` is not set. (Without either key, the local deterministic `jimp` + `tesseract.js` ROI OCR engine still runs automatically.)
+- `HPVULN_PROOF_SECRET` — HMAC secret for verifying signed `X-HP-Hunter` proofs from `hpvuln.in`.
+- `RESEND_API_KEY` — Enables OTP and transactional email delivery.
+- `ALLOW_DEMO_LOGIN` — Keep unset / `false` in public production deployments.
+
+## Local Development
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+For production builds on Windows sandboxes where Turbopack junctions may be restricted, run:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npx next build --webpack
+```

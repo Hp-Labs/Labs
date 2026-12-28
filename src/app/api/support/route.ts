@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getDb } from "@/lib/db";
 import { getSession, destroySession, createSession } from "@/lib/services/sessionStore";
 import { getUserState } from "@/lib/services/userStore";
-import { destroyLabSession, getUserLabSessions } from "@/lib/services/labSessionStore";
 
 export type SupportAction =
   | "diagnose"
@@ -72,12 +72,12 @@ function classifyIssue(message: string): DiagnosisResult {
     };
   }
 
-  if (/xp.*(not|wrong|miss|lost|gone|sync|incorrect)|xp.*disapp|reward.*(not|miss)|points.*(not|wrong)/i.test(m)) {
+  if (/(protection|progress|finding|score|sync|missing|points|xp)/i.test(m)) {
     return {
       issue: "xp_sync",
       severity: "safe",
       action: "fix_xp_sync",
-      description: "Your XP balance appears out of sync with the server.",
+      description: "Your Protection % or confirmed findings count appears out of sync.",
       autoFix: true,
     };
   }
@@ -136,21 +136,21 @@ async function executeRemediation(
         recoverySteps: [
           "Your stale session has been safely cleared from the server.",
           "Please refresh the page and log in again to confirm recovery.",
-          "Your progress, XP, and labs are fully preserved.",
+          "Your verified findings and Protection % progress are fully preserved.",
         ],
       };
     }
 
     case "fix_xp_sync": {
-      if (!userId) return { success: false, details: "Cannot sync XP without a valid user ID." };
+      if (!userId) return { success: false, details: "Cannot verify progress without a valid user ID." };
       const serverState = getUserState(userId);
       if (!serverState) return { success: false, details: "User record not found on server." };
       return {
         success: true,
-        details: `XP synchronized successfully. Verified server XP: ${serverState.xp}, Completed Labs: ${serverState.completedLabs.length}.`,
+        details: `Verified findings synchronized successfully. Confirmed records: ${serverState.completedLabs.length}. (XP has been removed in favor of Protection %.)`,
         recoverySteps: [
-          `Your XP balance (${serverState.xp}) and lab completions have been securely verified.`,
-          "Please refresh the page to confirm your client is correctly displaying the recovered state.",
+          `Your confirmed finding records (${serverState.completedLabs.length}) have been verified on the server.`,
+          "Please refresh /protection or /findings to see your up-to-date Protection %.",
         ],
       };
     }
@@ -170,31 +170,31 @@ async function executeRemediation(
     }
 
     case "fix_lab_provision": {
-      if (!userId) return { success: false, details: "Requires login to fix provisioning." };
-      const labs = getUserLabSessions(userId);
-      for (const lab of labs) {
-        destroyLabSession(lab.labSessionId);
-      }
+      if (!userId) return { success: false, details: "Requires login to clear stale sessions." };
+      const db = getDb();
+      const result = db.prepare("DELETE FROM lab_sessions WHERE user_id = ?").run(userId);
       return {
         success: true,
-        details: `Successfully destroyed ${labs.length} stuck lab sessions. Verification complete.`,
+        details: `Cleared ${result.changes} stale session record(s). Shared target hpvuln.in requires no container provisioning.`,
         recoverySteps: [
-          "All stuck lab provisioning states and containers have been safely terminated.",
-          "Recovery confirmed. You can now activate a new lab session.",
-          "Please refresh the page to see the changes.",
+          "Stale session records have been safely cleared.",
+          "Live target https://hpvuln.in is shared and always ready — visit /hunt to submit your PoC.",
         ],
       };
     }
 
     case "fix_hint_sync": {
-      if (!userId) return { success: false, details: "Requires login to sync hints." };
-      const labs = getUserLabSessions(userId);
+      if (!userId) return { success: false, details: "Requires login to verify progress records." };
+      const db = getDb();
+      const row = db
+        .prepare("SELECT COUNT(*) AS cnt FROM hpvuln_submissions WHERE user_id = ? AND verdict = 'confirmed'")
+        .get(userId) as { cnt: number };
       return {
         success: true,
-        details: `Hint state re-synchronized for ${labs.length} active sessions.`,
+        details: `Submission ledger synchronized. Verified confirmed findings: ${row?.cnt ?? 0}.`,
         recoverySteps: [
-          "Your hint usage records have been securely re-synchronized with your active lab state.",
-          "System state verified. Refresh your lab page to confirm recovery and view your unlocked hints.",
+          "Your confirmed findings and Protection % ledger are synchronized with SQLite.",
+          "Refresh /findings or /protection to confirm the latest view.",
         ],
       };
     }

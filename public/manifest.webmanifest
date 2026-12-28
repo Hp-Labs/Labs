@@ -1,0 +1,26 @@
+{
+  "name": "HpLabs — hpvuln.in End-to-End VAPT Platform by HackerPlus",
+  "short_name": "HpLabs",
+  "description": "Hands-on end-to-end VAPT hunting platform for hpvuln.in featuring OCR-gated PoC verification, deterministic crypto validation, P1–P5 triage bucketing, and individual Protection % tracking.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#030406",
+  "theme_color": "#030406",
+  "lang": "en-IN",
+  "categories": ["security", "education", "technology"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

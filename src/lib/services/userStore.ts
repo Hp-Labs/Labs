@@ -166,24 +166,15 @@ export function updateUser(userId: string, updates: Partial<ServerUser>) {
   }
 }
 
-export function awardUserXPAndLab(userId: string, xp: number, labId: string) {
+export function awardUserXPAndLab(userId: string, _xp: number, labId: string) {
   const db = getDb();
   const now = Date.now();
 
-  const awardTx = db.transaction(() => {
-    // Insert completion if it doesn't exist
-    const res = db.prepare(`
-      INSERT OR IGNORE INTO lab_completions (user_id, lab_id, completed_at, xp_awarded)
-      VALUES (?, ?, ?, ?)
-    `).run(userId, labId, now, xp);
-
-    // Only award XP if the lab was newly completed
-    if (res.changes > 0) {
-      db.prepare("UPDATE users SET xp = xp + ?, updated_at = ? WHERE id = ?").run(xp, now, userId);
-    }
-  });
-
-  awardTx();
+  // Record lab/finding completion strictly for deduplication (XP rewards removed).
+  db.prepare(`
+    INSERT OR IGNORE INTO lab_completions (user_id, lab_id, completed_at, xp_awarded)
+    VALUES (?, ?, ?, 0)
+  `).run(userId, labId, now);
 }
 
 export function getAllUsers(): ServerUser[] {
@@ -192,50 +183,18 @@ export function getAllUsers(): ServerUser[] {
   return rows.map(r => rowToUser(r, getCompletedLabsForUser(r.id)));
 }
 
-export function awardDailyBonus(userId: string): { success: boolean, xpAdded: number, message: string } {
-  const db = getDb();
-  const today = new Date().toISOString().split("T")[0];
-  const bonusXP = 100;
-  
-  try {
-    const claimTx = db.transaction(() => {
-      // Attempt to insert claim
-      const res = db.prepare(`
-        INSERT INTO daily_claims (user_id, claim_date)
-        VALUES (?, ?)
-      `).run(userId, today);
-      
-      // If user exists, award XP
-      if (res.changes > 0) {
-        db.prepare("UPDATE users SET xp = xp + ?, updated_at = ? WHERE id = ?").run(bonusXP, Date.now(), userId);
-      }
-    });
-    
-    claimTx();
-    return { success: true, xpAdded: bonusXP, message: "Daily Login Bonus Claimed! +100 XP Added!" };
-  } catch (error: any) {
-    // Unique constraint violation -> already claimed
-    if (error.code === 'SQLITE_CONSTRAINT_PRIMARYKEY') {
-      return { success: false, xpAdded: 0, message: "Today's daily bonus already claimed!" };
-    }
-    console.error("Error awarding daily bonus:", error);
-    return { success: false, xpAdded: 0, message: "Server error claiming bonus" };
-  }
+export function awardDailyBonus(_userId: string): { success: boolean, xpAdded: number, message: string } {
+  return { success: false, xpAdded: 0, message: "Daily XP bonuses have been removed." };
 }
 
 
-export function checkDailyBonusAvailable(userId: string): boolean {
-  const db = getDb();
-  const today = new Date().toISOString().split("T")[0];
-  const row = db.prepare("SELECT 1 FROM daily_claims WHERE user_id = ? AND claim_date = ?").get(userId, today);
-  return !row;
+export function checkDailyBonusAvailable(_userId: string): boolean {
+  return false;
 }
 
 
-export function deductUserXP(userId: string, amount: number) {
-  const db = getDb();
-  const now = Date.now();
-  db.prepare("UPDATE users SET xp = MAX(0, xp - ?), updated_at = ? WHERE id = ?").run(amount, now, userId);
+export function deductUserXP(_userId: string, _amount: number) {
+  // XP penalties have been permanently removed.
 }
 
 

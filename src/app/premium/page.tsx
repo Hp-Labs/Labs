@@ -177,7 +177,7 @@ export default function PremiumPage() {
                 {[
                   { icon: Lock, title: "Unlock Advanced & Critical Labs", desc: "Gain access to high-severity domains including Cloud and advanced reverse engineering." },
                   { icon: Shield, title: "Official HpLabs Certifications", desc: "Attempt certification exams like HPL-WebPT to prove your skills." },
-                  { icon: Zap, title: "Priority AI Support", desc: "Skip the queue and get instant diagnostic help from the Smart Support agent." },
+                  { icon: Zap, title: "Priority Support", desc: "Skip the queue and get instant diagnostic help from the dedicated support team." },
                   { icon: Sparkles, title: "Early Access to New CVEs", desc: "Practice on the latest vulnerabilities within 24 hours of disclosure." }
                 ].map((f, i) => (
                   <li key={i} className="flex gap-4 p-4 rounded-xl bg-[var(--hp-bg-2)] border border-[var(--hp-border)]">

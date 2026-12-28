@@ -8,8 +8,18 @@
 // ============================================================
 
 import type { Lab, DomainId, Severity } from "@/lib/data/types";
-import { ALL_LABS } from "@/lib/data/redteam";
-import { HISTORICAL_VULNERABILITY_CATALOG } from "@/lib/data/historicalVulnerabilities";
+import { HPVULN_REGISTRY } from "@/lib/hpvuln/registry";
+
+type CatalogRef = Pick<Lab, "id" | "name" | "cve" | "cveExamples" | "cwe" | "domain">;
+
+const STATIC_CATALOG_REFS: CatalogRef[] = HPVULN_REGISTRY.map((v) => ({
+  id: v.id,
+  name: v.title,
+  cve: [],
+  cveExamples: [],
+  cwe: v.cwe,
+  domain: "web",
+}));
 
 export interface DedupResult {
   isDuplicate: boolean;
@@ -57,7 +67,7 @@ export function checkDuplicate(
   publishedLabs: Lab[],
   pipelineCves: string[],
 ): DedupCheckResult {
-  const allStaticLabs = [...ALL_LABS, ...HISTORICAL_VULNERABILITY_CATALOG, ...publishedLabs];
+  const allStaticLabs: CatalogRef[] = [...STATIC_CATALOG_REFS, ...publishedLabs];
   const warnings: DedupWarning[] = [];
 
   //  1. Exact ID collision 

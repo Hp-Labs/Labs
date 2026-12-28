@@ -23,6 +23,7 @@ export async function GET(req: Request) {
         s.session_id,
         s.system_diagnostics,
         s.remediation_attempts,
+        s.bot_attempted,
         s.created_at,
         s.updated_at
       FROM support_tickets s

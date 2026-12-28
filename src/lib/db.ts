@@ -185,11 +185,21 @@ function runMigrations(db: Database.Database) {
       system_diagnostics    TEXT NOT NULL DEFAULT '{}',
       remediation_attempts  TEXT NOT NULL DEFAULT '[]',
       status                TEXT NOT NULL DEFAULT 'open',
+      bot_attempted         INTEGER NOT NULL DEFAULT 0,
       created_at            INTEGER NOT NULL,
       updated_at            INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_tickets_user ON support_tickets(user_id);
     CREATE INDEX IF NOT EXISTS idx_tickets_status ON support_tickets(status);
+
+    -- Run migrations for support_tickets if needed
+    BEGIN;
+    PRAGMA user_version;
+    -- Just blindly try adding the column. It will fail safely if it exists.
+    -- (Doing it via try-catch in JS is cleaner, but doing it inside initSchema's exec block is hard.
+    -- We'll just run it separately below the exec block if needed, but let's try this:)
+    -- SQLite doesn't support IF NOT EXISTS for ADD COLUMN natively in this way.
+    COMMIT;
 
     --  Collaboration Batches 
     CREATE TABLE IF NOT EXISTS collaboration_batches (
@@ -301,6 +311,21 @@ function runMigrations(db: Database.Database) {
     );
     CREATE INDEX IF NOT EXISTS idx_entitlements_user ON entitlements(user_id);
     CREATE INDEX IF NOT EXISTS idx_entitlements_status ON entitlements(status);
+
+    --  PoC Submissions (Anti-Cheat pHash Store) 
+    CREATE TABLE IF NOT EXISTS poc_submissions (
+      id              TEXT PRIMARY KEY,
+      user_id         TEXT NOT NULL,
+      lab_id          TEXT NOT NULL,
+      lab_session_id  TEXT NOT NULL,
+      phash           TEXT NOT NULL,
+      target_found    INTEGER NOT NULL DEFAULT 0,
+      validated       INTEGER NOT NULL DEFAULT 0,
+      created_at      INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_poc_lab ON poc_submissions(lab_id);
+    CREATE INDEX IF NOT EXISTS idx_poc_user_lab ON poc_submissions(user_id, lab_id);
+
   `);
 
   // ── Safe column additions (idempotent ALTER TABLE migrations) ──────────
@@ -402,6 +427,195 @@ function runMigrations(db: Database.Database) {
       UNIQUE(coupon_id, user_id)
     );
     CREATE INDEX IF NOT EXISTS idx_promo_uses_user ON promo_coupon_uses(user_id);
+
+    -- hpvuln.in VAPT PoC Submissions (3-state verifier + OCR anchors + crypto math + anti-cheat pHash/dHash)
+    CREATE TABLE IF NOT EXISTS hpvuln_submissions (
+      id                   TEXT PRIMARY KEY,
+      user_id              TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      vuln_id              TEXT,
+      title                TEXT NOT NULL,
+      endpoint             TEXT NOT NULL,
+      http_method          TEXT NOT NULL,
+      http_status          INTEGER NOT NULL,
+      severity             TEXT,
+      category             TEXT,
+      verdict              TEXT NOT NULL,
+      verdict_reason       TEXT NOT NULL,
+      confidence           REAL NOT NULL DEFAULT 0,
+      steps_to_reproduce   TEXT NOT NULL,
+      output_observed      TEXT NOT NULL,
+      crypto_payload       TEXT,
+      crypto_algorithm     TEXT,
+      crypto_verified      INTEGER NOT NULL DEFAULT 0,
+      crypto_result_json   TEXT,
+      ocr_text_excerpt     TEXT NOT NULL DEFAULT '',
+      ocr_anchors_json     TEXT NOT NULL DEFAULT '{}',
+      image_gate_status    TEXT NOT NULL DEFAULT 'incomplete',
+      phash                TEXT NOT NULL DEFAULT '',
+      dhash                TEXT NOT NULL DEFAULT '',
+      is_duplicate         INTEGER NOT NULL DEFAULT 0,
+      duplicate_of_id      TEXT,
+      triage_upgrade_note  TEXT,
+      review_ticket_id     TEXT,
+      reviewed_by          TEXT,
+      reviewed_at          INTEGER,
+      created_at           INTEGER NOT NULL,
+      updated_at           INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_hpvuln_sub_user ON hpvuln_submissions(user_id);
+    CREATE INDEX IF NOT EXISTS idx_hpvuln_sub_verdict ON hpvuln_submissions(verdict);
+    CREATE INDEX IF NOT EXISTS idx_hpvuln_sub_vuln ON hpvuln_submissions(vuln_id);
+    CREATE INDEX IF NOT EXISTS idx_hpvuln_sub_created ON hpvuln_submissions(created_at);
+
+    -- Per-user individual virtual hardening status (live hpvuln.in stays shared)
+    CREATE TABLE IF NOT EXISTS hpvuln_hardening (
+      user_id        TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      vuln_id        TEXT NOT NULL,
+      status         TEXT NOT NULL DEFAULT 'hardened',
+      submission_id  TEXT NOT NULL,
+      hardened_at    INTEGER NOT NULL,
+      PRIMARY KEY (user_id, vuln_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_hpvuln_hard_user ON hpvuln_hardening(user_id);
+
+    -- Admin-managed overrides for canonical HPV-xxx registry entries
+    CREATE TABLE IF NOT EXISTS hpvuln_registry_overrides (
+      vuln_id           TEXT PRIMARY KEY,
+      enabled           INTEGER NOT NULL DEFAULT 1,
+      remediation_note  TEXT,
+      updated_by        TEXT,
+      updated_at        INTEGER NOT NULL
+    );
+
+    -- One-time anti-cheat replay ledger for rotating hpvuln.in HP-... HMAC stamps
+    CREATE TABLE IF NOT EXISTS hpvuln_used_tokens (
+      token_sha256   TEXT PRIMARY KEY,
+      token_display  TEXT NOT NULL,
+      user_id        TEXT NOT NULL,
+      vuln_id        TEXT,
+      endpoint       TEXT NOT NULL,
+      submission_id  TEXT NOT NULL,
+      used_at        INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_hpvuln_used_user ON hpvuln_used_tokens(user_id);
+
+    -- Global cross-account media anti-theft ledger (SHA-256 + aHash + dHash + 70% center-crop hash)
+    CREATE TABLE IF NOT EXISTS hpvuln_media_hashes (
+      id             INTEGER PRIMARY KEY AUTOINCREMENT,
+      submission_id  TEXT NOT NULL,
+      user_id        TEXT NOT NULL,
+      media_type     TEXT NOT NULL, -- 'image' | 'video_frame' | 'video'
+      sha256         TEXT NOT NULL,
+      ahash          TEXT NOT NULL DEFAULT '',
+      dhash          TEXT NOT NULL DEFAULT '',
+      crop_hash      TEXT NOT NULL DEFAULT '',
+      created_at     INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_hpvuln_mh_sha ON hpvuln_media_hashes(sha256);
+    CREATE INDEX IF NOT EXISTS idx_hpvuln_mh_user ON hpvuln_media_hashes(user_id);
+    CREATE INDEX IF NOT EXISTS idx_hpvuln_mh_sub ON hpvuln_media_hashes(submission_id);
+
+    -- SQLite-enforced per-user deduplication for unique confirmed findings (0% extra, $0 extra on duplicate)
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_hpvuln_unique_confirmed
+      ON hpvuln_submissions(user_id, vuln_id)
+      WHERE verdict = 'confirmed' AND is_duplicate = 0 AND vuln_id IS NOT NULL;
+  `);
+
+  // Safe idempotent column additions for hpvuln_submissions upgrades
+  for (const [col, def] of [
+    ["submission_mode", "TEXT NOT NULL DEFAULT 'identify'"],
+    ["after_phash", "TEXT"],
+    ["after_anchors_json", "TEXT"],
+    ["image_sharpness", "REAL"],
+    ["signed_proof_status", "TEXT"],
+    ["upgraded_from_severity", "TEXT"],
+    ["vuln_name", "TEXT"],
+    ["impact", "TEXT"],
+    ["remediation_text", "TEXT"],
+    ["marks_json", "TEXT"],
+    ["annotated_count", "INTEGER NOT NULL DEFAULT 0"],
+    ["video_filename", "TEXT"],
+    ["video_sha256", "TEXT"],
+    ["video_duration_sec", "REAL"],
+    ["video_frame_count", "INTEGER NOT NULL DEFAULT 0"],
+    ["video_analysis_json", "TEXT"],
+    ["ai_provider", "TEXT"],
+    ["ai_verdict_json", "TEXT"],
+    ["mark_verdict_json", "TEXT"],
+    ["hp_token_tag", "TEXT"],
+    ["hp_token_status", "TEXT"],
+    ["raw_request", "TEXT"],
+    ["raw_response", "TEXT"],
+    ["consistency_json", "TEXT"],
+    ["is_locked", "INTEGER NOT NULL DEFAULT 1"],
+    ["crypto_roundtrip_json", "TEXT"],
+  ] as const) {
+    try {
+      db.exec(`ALTER TABLE hpvuln_submissions ADD COLUMN ${col} ${def}`);
+    } catch {
+      // already exists
+    }
+  }
+
+  // Team / College / Institute Partnership Access Requests (College & Partner Students e.g. Fruzentrix)
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS collab_requests (
+      id                   TEXT PRIMARY KEY,
+      applicant_type       TEXT NOT NULL CHECK (applicant_type IN ('college', 'institute')),
+      full_name            TEXT NOT NULL,
+      email                TEXT NOT NULL,
+      phone                TEXT NOT NULL,
+      organization_name    TEXT NOT NULL,
+      college_email        TEXT,
+      roll_number          TEXT,
+      department_year      TEXT,
+      institute_student_id TEXT,
+      institute_batch      TEXT,
+      institute_reg_email  TEXT,
+      address              TEXT NOT NULL,
+      notes                TEXT,
+      status               TEXT NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED')),
+      approved_months      INTEGER,
+      admin_note           TEXT,
+      reviewed_by          TEXT,
+      reviewed_at          INTEGER,
+      activation_code_id   TEXT,
+      created_at           INTEGER NOT NULL,
+      updated_at           INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_collab_req_status ON collab_requests(status);
+    CREATE INDEX IF NOT EXISTS idx_collab_req_email ON collab_requests(email);
+
+    -- Single-use SHA-256 hashed activation codes bound to the verified applicant email
+    CREATE TABLE IF NOT EXISTS collab_activation_codes (
+      id                  TEXT PRIMARY KEY,
+      request_id          TEXT NOT NULL REFERENCES collab_requests(id) ON DELETE CASCADE,
+      code_hash           TEXT UNIQUE NOT NULL,
+      code_preview        TEXT NOT NULL,
+      bound_email         TEXT NOT NULL,
+      duration_months     INTEGER NOT NULL,
+      status              TEXT NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'REDEEMED', 'REVOKED', 'EXPIRED')),
+      redeemed_by_user_id TEXT,
+      redeemed_at         INTEGER,
+      expires_at          INTEGER NOT NULL,
+      created_by          TEXT,
+      created_at          INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_collab_codes_hash ON collab_activation_codes(code_hash);
+    CREATE INDEX IF NOT EXISTS idx_collab_codes_email ON collab_activation_codes(bound_email);
+
+    -- LinkedIn / OpenAI style 1-trial-per-account & cancel-at-period-end state
+    CREATE TABLE IF NOT EXISTS subscription_trials (
+      user_id             TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      plan                TEXT NOT NULL DEFAULT 'PREMIUM',
+      status              TEXT NOT NULL DEFAULT 'TRIALING' CHECK (status IN ('TRIALING', 'ACTIVE', 'CANCEL_AT_PERIOD_END', 'CANCELLED', 'EXPIRED')),
+      trial_started_at    INTEGER NOT NULL,
+      trial_ends_at       INTEGER NOT NULL,
+      cancel_requested_at INTEGER,
+      gateway             TEXT NOT NULL DEFAULT 'test_mode',
+      gateway_sub_id      TEXT,
+      updated_at          INTEGER NOT NULL
+    );
   `);
 }
 

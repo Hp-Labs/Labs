@@ -1,13 +1,25 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import Link from 'next/link';
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { Eye, EyeOff, Loader2, LogIn } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState('');
-  
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.location.search.includes("registered=true")) {
+      setSuccess("Account created. Sign in to start hunting hpvuln.in.");
+    }
+  }, []);
+
   useEffect(() => {
     if (!email || email.length < 5) return;
     const interval = setInterval(async () => {
@@ -16,39 +28,31 @@ export default function LoginPage() {
         const data = await res.json();
         if (data.success) {
           clearInterval(interval);
-          window.location.href = '/dashboard';
+          window.location.href = "/dashboard";
         }
-      } catch (e) {}
+      } catch {
+        // ignore polling error
+      }
     }, 3000);
     return () => clearInterval(interval);
   }, [email]);
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
-  useEffect(() => {
-      if (typeof window !== 'undefined' && window.location.search.includes('registered=true')) {
-        setSuccess('Account created! Now login to your account.');
-      }
-    }, []);
-  const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
-    setError('');
+    setError("");
     setLoading(true);
 
     try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ emailOrUsername: email, password })
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ emailOrUsername: email, password }),
       });
 
       const data = await res.json();
 
       if (data.requiresVerification) {
-        if (data.type === 'login') {
+        if (data.type === "login") {
           router.replace(`/verify-login?email=${encodeURIComponent(data.email || email)}`);
         } else {
           router.replace(`/verify-email?email=${encodeURIComponent(email)}`);
@@ -57,89 +61,98 @@ export default function LoginPage() {
       }
 
       if (!res.ok || !data.success) {
-        setError(data.message || 'Login failed. Invalid credentials.');
+        setError(data.message || "Login failed. Check your credentials.");
         setLoading(false);
         return;
       }
 
       if (data.mfaRequired) {
-        router.replace('/mfa');
+        router.replace("/mfa");
       } else {
-        router.replace('/dashboard');
+        router.replace("/dashboard");
         router.refresh();
       }
-    } catch (err) {
-      setError('A network error occurred. Please try again.');
+    } catch {
+      setError("Network error occurred. Please retry.");
       setLoading(false);
     }
   }
 
   return (
-    <div className="min-h-screen bg-[#06030c] flex items-center justify-center relative overflow-hidden font-sans">
-      {/* Background Glow */}
-      <div className="absolute inset-0 pointer-events-none flex justify-center items-center">
-        <div className="w-[600px] h-[600px] bg-purple-600/20 rounded-full blur-[120px]"></div>
-      </div>
-
-      <div className="w-full max-w-md p-8 relative z-10">
-        <div className="bg-[#110924]/80 backdrop-blur-xl border border-white/10 rounded-2xl p-8 shadow-2xl">
-          <div className="flex flex-col items-center mb-8">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center overflow-hidden"
-                style={{ background: "linear-gradient(135deg, #9333ea, #bf5fff)" }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/hplabs-logo.png" alt="Logo" className="w-6 h-auto brightness-0 invert" />
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold text-white tracking-tight">HpLabs</h1>
-              </div>
-            </div>
-            <p className="text-sm text-gray-400">Welcome back, hacker.</p>
+    <div
+      className="hp-app-shell min-h-screen bg-[#030406] flex items-center justify-center px-4 py-12 relative overflow-hidden"
+      style={{
+        background:
+          "radial-gradient(ellipse 50% 55% at 20% 25%, rgba(0, 184, 255, 0.14) 0%, transparent 65%), radial-gradient(ellipse 50% 55% at 80% 75%, rgba(139, 92, 246, 0.14) 0%, transparent 65%), #030406",
+      }}
+    >
+      <div className="w-full max-w-md relative z-10">
+        <div className="hp-obsidian-card rounded-2xl p-7 sm:p-8">
+          <div className="flex flex-col items-center mb-7 text-center">
+            <Link href="/" className="inline-flex items-center mb-3" style={{ gap: "8px" }}>
+              <picture>
+                <source srcSet="/logo_new.webp" type="image/webp" />
+                <img src="/logo_new.png" alt="HackerPlus" width={32} height={32} className="hp-logo-nav-img" />
+              </picture>
+              <span className="font-display text-2xl font-bold text-[#F8FAFC] tracking-tight">
+                Hp<span className="hp-text-gradient-labs">Labs</span>
+              </span>
+            </Link>
+            <h1 className="font-display font-bold text-[#F8FAFC] text-xl">Sign In</h1>
+            <p className="text-xs text-[#B8C5D8] mt-1">Access your hpvuln.in VAPT workspace and Protection % tracker.</p>
           </div>
 
           <form onSubmit={handleLogin} className="space-y-4">
+            {success && (
+              <div className="rounded-lg bg-[#10B981]/10 border border-[#10B981]/40 text-[#6EE7B7] px-3.5 py-2.5 text-xs text-center">
+                {success}
+              </div>
+            )}
             {error && (
-              <div className="bg-red-500/10 border border-red-500/50 text-red-400 p-3 rounded-lg text-sm text-center">
+              <div className="rounded-lg bg-[#FF3358]/10 border border-[#FF3358]/40 text-[#FF8DA3] px-3.5 py-2.5 text-xs text-center">
                 {error}
               </div>
             )}
 
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-1">Email or Username</label>
+              <label className="block font-mono text-[11px] uppercase tracking-wider text-[#B8C5D8] mb-1.5">
+                Email or Username
+              </label>
               <input
                 type="text"
                 value={email}
-                onChange={e => setEmail(e.target.value)}
-                className="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-all"
-                placeholder="info@hackerplus.in"
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full bg-[#07090E] border border-white/15 rounded-xl px-4 py-3 text-sm text-[#F8FAFC] focus:outline-none focus:border-[#00B8FF]"
+                placeholder="you@domain.com"
                 required
               />
             </div>
 
             <div>
-              <div className="flex justify-between items-center mb-1">
-                <label className="block text-sm font-medium text-gray-300">Password</label>
-                <Link href="/forgot-password" className="text-xs text-purple-400 hover:text-purple-300 transition-colors">
+              <div className="flex justify-between items-center mb-1.5">
+                <label className="block font-mono text-[11px] uppercase tracking-wider text-[#B8C5D8]">
+                  Password
+                </label>
+                <Link href="/forgot-password" className="text-xs text-[#7DD3FC] hover:text-[#FFFFFF]">
                   Forgot password?
                 </Link>
               </div>
-              <div style={{ position: 'relative' }}>
+              <div className="relative">
                 <input
-                  type={showPassword ? 'text' : 'password'}
+                  type={showPassword ? "text" : "password"}
                   value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  className="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-all"
-                  style={{ paddingRight: '48px' }}
-                  placeholder="••••••••"
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full bg-[#07090E] border border-white/15 rounded-xl px-4 py-3 pr-12 text-sm text-[#F8FAFC] focus:outline-none focus:border-[#00B8FF]"
+                  placeholder="Enter your password"
                   required
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPassword(v => !v)}
-                  style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#9ca3af', fontSize: '18px', lineHeight: 1 }}
-                  title={showPassword ? 'Hide password' : 'Show password'}
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#F8FAFC] p-1"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  {showPassword ? '🙈' : '👁️'}
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
@@ -147,18 +160,17 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 px-4 bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white rounded-lg font-medium transition-all shadow-[0_0_20px_rgba(147,51,234,0.3)] hover:shadow-[0_0_30px_rgba(147,51,234,0.5)] disabled:opacity-50 flex justify-center items-center gap-2 mt-2"
+              className="btn btn-blue w-full justify-center py-3 disabled:opacity-50"
             >
-              {loading ? (
-                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-              ) : "Sign In"}
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}
+              <span>Sign In</span>
             </button>
           </form>
 
-          <div className="mt-6 text-center text-sm text-gray-400">
-            Don't have an account?{' '}
-            <Link href="/register" className="text-purple-400 hover:text-purple-300 font-medium transition-colors">
-              Request access
+          <div className="mt-6 text-center text-xs text-[#B8C5D8]">
+            New to HpLabs?{" "}
+            <Link href="/register" className="text-[#7DD3FC] hover:text-[#FFFFFF] font-semibold">
+              Create Researcher Account
             </Link>
           </div>
         </div>
@@ -166,7 +178,3 @@ export default function LoginPage() {
     </div>
   );
 }
-
-
-
-

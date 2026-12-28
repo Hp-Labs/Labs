@@ -1,29 +1,23 @@
-import Navbar from '@/components/Navbar';
-import { Wrench } from 'lucide-react';
+import Navbar from "@/components/Navbar";
+import SiteFooter from "@/components/SiteFooter";
+import { Wrench } from "lucide-react";
 
 export default function Maintenance() {
   return (
-    <div className="min-h-screen bg-[var(--hp-bg)] text-[var(--hp-text)] flex flex-col font-sans">
+    <div className="hp-app-shell min-h-screen bg-[#030406] text-[#E2E8F0] flex flex-col">
       <Navbar />
-      <main className="flex-1 max-w-2xl mx-auto w-full p-6 flex items-center justify-center">
-        <div className="text-center space-y-6">
-          <div className="flex justify-center mb-4">
-            <div className="p-4 bg-[var(--hp-bg-3)] border border-amber-500/20 rounded-full">
-              <Wrench className="w-12 h-12 text-amber-500 animate-pulse" />
-            </div>
+      <main className="flex-1 max-w-xl mx-auto w-full px-6 py-32 flex items-center justify-center">
+        <div className="text-center space-y-5">
+          <div className="w-16 h-16 rounded-2xl bg-[#0B0F17] border border-[#F59E0B]/35 flex items-center justify-center mx-auto">
+            <Wrench className="w-8 h-8 text-[#FCD34D]" />
           </div>
-          <h1 className="text-4xl font-mono font-bold tracking-tight text-white glow-text">System Maintenance</h1>
-          <p className="text-[var(--hp-text-muted)] text-sm font-mono max-w-md mx-auto">
-            Our servers are currently undergoing scheduled maintenance to upgrade lab environments and patch vulnerabilities.
-            Please check back shortly.
+          <h1 className="font-display font-bold text-[#F8FAFC]">Scheduled Maintenance</h1>
+          <p className="text-sm text-[#D8E2F0]">
+            Our engineering team is upgrading the verification pipeline. Please check back shortly.
           </p>
         </div>
       </main>
-      <footer className="border-t border-[var(--hp-border)] py-6 mt-12 bg-[#050508]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-[var(--hp-text-muted)] text-xs font-mono">
-          &copy; {new Date().getFullYear()} HpLabs. From HackerPlus.
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

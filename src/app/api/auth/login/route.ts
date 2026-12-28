@@ -1,5 +1,6 @@
 import { NextResponse, NextRequest } from 'next/server';
 import { verifyPassword, getUserById } from '@/lib/services/userStore';
+import { createSession } from '@/lib/services/sessionStore';
 import { consumeRateLimit } from '@/lib/services/rateLimiter';
 import { logSecurityEvent, getDb } from '@/lib/db';
 
@@ -19,11 +20,6 @@ export async function POST(req: NextRequest) {
     }
 
     const normIdentifier = emailOrUsername.trim().toLowerCase();
-
-    // Email OTP Rate Limiting (Max 3 OTPs per 15 mins)
-    if (!consumeRateLimit(`otp_gen_${normIdentifier}`, 3, 15 * 60 * 1000)) {
-      return NextResponse.json({ success: false, message: 'Too many OTP requests. Please wait 15 minutes.' }, { status: 429 });
-    }
 
     if (!consumeRateLimit(`login_acc_${normIdentifier}`, 5, 15 * 60 * 1000)) {
       logSecurityEvent({ eventType: "login_acc_bruteforce", details: { identifier: normIdentifier }, ip, severity: "warn" });
@@ -69,6 +65,34 @@ export async function POST(req: NextRequest) {
         type: 'registration',
         email: user.email
       }, { status: 403 });
+    }
+
+    // Optional local/demo direct login for non-admin dummy account only (requires ALLOW_DEMO_LOGIN=true)
+    if (
+      process.env.ALLOW_DEMO_LOGIN === 'true' &&
+      user.email === 'abc@gmail.com' &&
+      !user.isAdmin &&
+      user.role === 'user'
+    ) {
+      const { passwordHash: _ph, passwordSalt: _ps, ...safeUser } = user;
+      const sessionUser = { ...safeUser, mfaVerified: false };
+      const sessionToken = createSession(sessionUser);
+      const isHttps = req.nextUrl.protocol === 'https:' || req.headers.get('x-forwarded-proto') === 'https';
+      const res = NextResponse.json({ success: true, user: sessionUser, demoLogin: true });
+      res.cookies.set('hplabs_session_id', sessionToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production' && isHttps,
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 86400,
+      });
+      logSecurityEvent({ eventType: "login_success_demo", userId: user.id, ip, severity: "info" });
+      return res;
+    }
+
+    // Email OTP Rate Limiting (Max 3 OTPs per 15 mins — only when actually generating an email OTP)
+    if (!consumeRateLimit(`otp_gen_${normIdentifier}`, 3, 15 * 60 * 1000)) {
+      return NextResponse.json({ success: false, message: 'Too many OTP requests. Please wait 15 minutes.' }, { status: 429 });
     }
 
     import('@/lib/services/otpStore').then(({ generateAndStoreLoginOTP }) => {

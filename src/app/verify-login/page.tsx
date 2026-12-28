@@ -93,13 +93,13 @@ function VerifyEmailForm() {
   }
 
   return (
-    <div className="min-h-screen bg-[#06030c] flex items-center justify-center relative overflow-hidden font-sans">
+    <div className="min-h-screen bg-[#030406] flex items-center justify-center relative overflow-hidden font-sans">
       <div className="absolute inset-0 pointer-events-none flex justify-center items-center">
         <div className="w-[600px] h-[600px] bg-emerald-600/20 rounded-full blur-[120px]"></div>
       </div>
 
       <div className="w-full max-w-md p-8 relative z-10">
-        <div className="bg-[#110924]/80 backdrop-blur-xl border border-white/10 rounded-2xl p-8 shadow-2xl">
+        <div className="bg-[#0B0F17]/80 backdrop-blur-xl border border-white/10 rounded-2xl p-8 shadow-2xl">
           <div className="flex flex-col items-center mb-6">
             <h1 className="text-2xl font-bold text-white tracking-tight mb-2">Verify Email</h1>
             <p className="text-sm text-gray-400 text-center">
@@ -157,7 +157,7 @@ function VerifyEmailForm() {
 
 export default function VerifyEmailPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#06030c]"></div>}>
+    <Suspense fallback={<div className="min-h-screen bg-[#030406]"></div>}>
       <VerifyEmailForm />
     </Suspense>
   );

@@ -3,6 +3,13 @@ node_modules
 .git
 .gitignore
 README.md
-Dockerfile
 npm-debug.log*
 .env*
+scratch
+developer_tools
+data/backups
+data/poc_media
+data/*.db
+data/*.db-wal
+data/*.db-shm
+screenshots*

@@ -1,28 +1,20 @@
 "use client";
 
-import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
-import { Sun, Moon } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 
+/**
+ * HpLabs operates strictly in HackerPlus Obsidian Dark mode
+ * to preserve WCAG AA/AAA readability across the dual-spectrum ecosystem.
+ */
 export function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
-    return <div className="w-8 h-8" />; // Placeholder to avoid hydration mismatch
-  }
-
   return (
-    <button
-      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-      title="Toggle Theme"
+    <div
+      className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-white/10 bg-[#0B0F17] text-[11px] font-mono uppercase tracking-wider text-[#B8C5D8]"
+      title="Obsidian Dark Mode locked"
+      aria-label="Obsidian dark mode active"
     >
-      {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
-    </button>
+      <ShieldCheck className="w-3.5 h-3.5 text-[#38BDF8]" strokeWidth={1.75} />
+      <span>Obsidian</span>
+    </div>
   );
 }
-

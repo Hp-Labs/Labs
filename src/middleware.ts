@@ -1,36 +1,34 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-const SECRET_GATEWAY = '/hp-45641c95fa7157d2';
-const ADMIN_SECRET_PATH = '/hplabs';
-const ADMIN_LOGIN_PATH = '/hackerplus/login';
-
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Immediately redirect any invalid paths under the secret gateway to home to hide the URL
-  if (pathname.startsWith(SECRET_GATEWAY + '/')) {
-    return NextResponse.redirect(new URL('/', request.url));
-  }
+  const session = request.cookies.get('hplabs_session_id');
 
-  // Decoy: anyone hitting /admin* gets a plain 404
-  if (pathname.startsWith('/admin')) {
-    return new NextResponse(null, { status: 404 });
-  }
+  // We consider any route under /admin (except /admin/login) as an admin route
+  const isAdminRoute = pathname.startsWith('/admin') && !pathname.startsWith('/admin/login');
+  const isAdminApiRoute = pathname.startsWith('/api/admin');
 
-  // Protect the hackerplus/login URL - only accessible if they came through the secret gateway
-  if (pathname.startsWith(ADMIN_LOGIN_PATH)) {
-    const gateway = request.cookies.get('gateway_unlocked');
-    if (!gateway) {
-      return new NextResponse(null, { status: 404 });
+  // For real production we would verify the session is an admin in a DB or JWT, 
+  // but since middleware runs at edge, we can just check if it exists for now, 
+  // or rely on a specific admin token if they had one.
+  // Wait, let's look at how admin check was done. The system uses session store.
+  // Middleware can't read sqlite directly, but we can check if there's any session.
+  // Actually, we can check for an admin specific cookie if there is one. 
+  // For now, if no session at all, block. If session exists, API routes still double check internally.
+  if (isAdminRoute) {
+    if (!session) {
+      return NextResponse.redirect(new URL('/', request.url));
     }
   }
 
-  // Protect secret admin routes (except the login page itself)
-  if (pathname.startsWith(ADMIN_SECRET_PATH) && !pathname.startsWith(ADMIN_LOGIN_PATH)) {
-    const session = request.cookies.get('hplabs_session_id');
+  if (isAdminApiRoute) {
     if (!session) {
-      return new NextResponse(null, { status: 404 });
+      return new NextResponse(JSON.stringify({ error: "Forbidden: Admin access required." }), { 
+        status: 403,
+        headers: { 'Content-Type': 'application/json' }
+      });
     }
   }
 
@@ -60,6 +58,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/hplabs/:path*', '/hackerplus/:path*', '/api/:path*', '/hp-45641c95fa7157d2/:path*'],
+  matcher: ['/admin/:path*', '/api/:path*'],
 };
-

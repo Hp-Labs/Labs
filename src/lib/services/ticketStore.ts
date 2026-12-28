@@ -6,7 +6,7 @@
 import { getDb } from "@/lib/db";
 import crypto from "crypto";
 
-export type TicketStatus = "open" | "in_progress" | "resolved" | "escalated";
+export type TicketStatus = "open" | "bot_fixed" | "needs_human" | "resolved";
 export type DeliveryStatus = "sent" | "failed" | "not-configured";
 
 export interface SupportTicket {
@@ -27,6 +27,7 @@ export interface SupportTicket {
   };
   remediationAttempts: string[];
   status: TicketStatus;
+  botAttempted: boolean;
   emailDelivery?: DeliveryStatus;
   whatsappDelivery?: DeliveryStatus;
   createdAt: string;         // ISO timestamp
@@ -47,6 +48,7 @@ function rowToTicket(row: any): SupportTicket {
     systemDiagnostics: JSON.parse(row.system_diagnostics),
     remediationAttempts: JSON.parse(row.remediation_attempts),
     status: row.status as TicketStatus,
+    botAttempted: row.bot_attempted === 1,
     emailDelivery: row.email_delivery || "not-configured",
     whatsappDelivery: row.whatsapp_delivery || "not-configured",
     createdAt: new Date(row.created_at).toISOString(),
@@ -54,7 +56,7 @@ function rowToTicket(row: any): SupportTicket {
   };
 }
 
-export function createTicket(data: Omit<SupportTicket, "ticketId" | "status" | "createdAt" | "updatedAt">): SupportTicket {
+export function createTicket(data: Omit<SupportTicket, "ticketId" | "status" | "botAttempted" | "createdAt" | "updatedAt">): SupportTicket {
   const db = getDb();
   const ticketId = "HPT-" + crypto.randomBytes(4).toString("hex").toUpperCase();
   const now = Date.now();
@@ -63,8 +65,8 @@ export function createTicket(data: Omit<SupportTicket, "ticketId" | "status" | "
     INSERT INTO support_tickets (
       ticket_id, user_id, name, email, phone, issue_description,
       lab_id, session_id, error_code, system_diagnostics, remediation_attempts,
-      status, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', ?, ?)
+      status, bot_attempted, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', 0, ?, ?)
   `).run(
     ticketId, data.userId, data.name, data.email, data.phone, data.issueDescription,
     data.labId || null, data.sessionId || null, data.errorCode || null,
@@ -88,6 +90,13 @@ export function updateTicketStatus(ticketId: string, status: TicketStatus) {
   db.prepare("UPDATE support_tickets SET status = ?, updated_at = ? WHERE ticket_id = ?")
     .run(status, Date.now(), ticketId);
 }
+
+export function updateTicketBotAttempt(ticketId: string, attempted: boolean, remediationNotes: string[]) {
+  const db = getDb();
+  db.prepare("UPDATE support_tickets SET bot_attempted = ?, remediation_attempts = ?, updated_at = ? WHERE ticket_id = ?")
+    .run(attempted ? 1 : 0, JSON.stringify(remediationNotes), Date.now(), ticketId);
+}
+
 
 export function getAllTickets(): SupportTicket[] {
   const db = getDb();

@@ -1,562 +1,764 @@
-'use client';
-import { Activity, ArrowRight, Award, BookOpen, CheckCircle2, ChevronRight, ClipboardCheck, Cloud, Code, Cpu, Database, ExternalLink, Lock, Menu, Microscope, Network, Play, Radar, Search, Server, Shield, Sword, Target, Terminal, X, Zap } from 'lucide-react';
+"use client";
 
+import { useState } from "react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  Binary,
+  Check,
+  CheckCircle2,
+  ClipboardCheck,
+  Crosshair,
+  ExternalLink,
+  FileText,
+  FolderCheck,
+  GraduationCap,
+  Lock,
+  LogIn,
+  Minus,
+  ScanSearch,
+  ShieldCheck,
+  Target,
+  UserPlus,
+  Users,
+  Wrench,
+} from "lucide-react";
+import Navbar from "@/components/Navbar";
+import SiteFooter from "@/components/SiteFooter";
+import { useAuth } from "@/lib/auth";
+import { HPVULN_REGISTRY, HP_SEVERITY_META, HP_SEVERITY_ORDER } from "@/lib/hpvuln/registry";
 
+const WHATS_INSIDE = [
+  {
+    icon: Target,
+    title: "Live Shared Target (hpvuln.in)",
+    desc: "Test a real, intentionally vulnerable web application legally using your own Burp Suite, curl, Python scripts, or browser DevTools — no slow browser VMs.",
+  },
+  {
+    icon: ClipboardCheck,
+    title: "27 Canonical Vulnerability Classes",
+    desc: "Structured across 6 real-world categories: Security Headers, Info Disclosure, Access Control & Logic, API/IDOR, Payload & Crypto, and Injection/Critical.",
+  },
+  {
+    icon: ScanSearch,
+    title: "Full vs Half PoC Screenshot Gate",
+    desc: "Local jimp image enhancement and OCR checks verify the hpvuln.in host, endpoint path, and HTTP status/response before intake — rejecting cropped or blurry proofs.",
+  },
+  {
+    icon: Binary,
+    title: "Deterministic Crypto Verification",
+    desc: "Mathematically validate Base64/Hex traps, hardcoded AES-CBC/ECB, PBKDF2/HKDF/XOR reversing, JWT tampering, HMAC integrity, and hybrid RSA+AES bypasses.",
+  },
+  {
+    icon: Users,
+    title: "3-State Verifier & Human Review",
+    desc: "Returns Confirmed, Not a Vulnerability (exact reason), or Needs Review escalated to our security review team. Zero guessed verdicts.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Individual 0%–100% Protection Twin",
+    desc: "Your personal virtual hardening progress is tracked per account while live hpvuln.in remains shared for every researcher.",
+  },
+];
 
-import React, { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
+const OUTCOMES = [
+  {
+    num: "01",
+    title: "Real Evidence Discipline",
+    desc: "Practice capturing complete HTTP requests, headers, status lines, and before/after proofs the exact way enterprise triage teams expect.",
+  },
+  {
+    num: "02",
+    title: "P1–P5 Triaged Portfolio",
+    desc: "Every confirmed discovery auto-buckets from P1-Critical to P5-Info with remediation advice and notes showing how to chain higher impact.",
+  },
+  {
+    num: "03",
+    title: "Printable PDF VAPT Report",
+    desc: "Export a clean End-to-End VAPT Report containing your confirmed findings, CVSS scores, CWE mappings, steps to reproduce, and fixes.",
+  },
+  {
+    num: "04",
+    title: "Honest 0%–100% Mastery",
+    desc: "Measure real coverage by vulnerability severity weight totaling exactly 100% — no meaningless XP points or daily streak penalties.",
+  },
+];
 
-import { ThemeToggle } from '@/components/ThemeToggle';
-import { SecurityMonitor } from '@/components/SecurityMonitor';
+const WHO_USES_IT = [
+  {
+    icon: GraduationCap,
+    title: "Students & Beginners",
+    desc: "Bridge the gap between reading OWASP notes and actually spotting, exploiting, and documenting real HTTP flaws safely.",
+  },
+  {
+    icon: Crosshair,
+    title: "Bug Bounty Hunters",
+    desc: "Sharpen report quality, avoid duplicates, verify payload reversing, and learn why findings upgrade from Low/Medium to High/Critical.",
+  },
+  {
+    icon: FileText,
+    title: "Junior Pentesters & AppSec",
+    desc: "Rehearse corporate VAPT intake, triage reasoning, severity bucketing, and remediation-ready PDF deliverables end to end.",
+  },
+  {
+    icon: Users,
+    title: "Teams & Cohorts",
+    desc: "Track fair progress on the leaderboard strictly by unique confirmed findings and weighted Protection % rather than login streaks.",
+  },
+];
 
-// deterministic random for matrix rain initial positions
-const seededRand = (seed: number) => {
-  let x = Math.sin(seed++) * 10000;
-  return x - Math.floor(x);
-};
+const COMPARISON_ROWS = [
+  {
+    aspect: "Target Environment",
+    hplabs: "Live shared web app (hpvuln.in) tested with your own tools",
+    others: "Static quiz prompts or throwaway copy-paste pages",
+  },
+  {
+    aspect: "Proof Submission",
+    hplabs: "Full uncropped PoC screenshot + steps + observed output",
+    others: "Single secret flag string pasted into a box",
+  },
+  {
+    aspect: "Anti-Cheat Protection",
+    hplabs: "Perceptual image hashing (aHash + dHash) & per-user dedup",
+    others: "Shareable static flags easily copied across accounts",
+  },
+  {
+    aspect: "Verdict Accuracy",
+    hplabs: "3-state honest verifier + Human Security Review Queue",
+    others: "Blind exact-match regex with zero review path",
+  },
+  {
+    aspect: "Crypto & Payload Checks",
+    hplabs: "Deterministic math checks (Base64, AES, PBKDF2, JWT, RSA)",
+    others: "Hardcoded answer keys or guesswork hints",
+  },
+  {
+    aspect: "Progress Scoring",
+    hplabs: "Severity-weighted Protection % (exact sum = 100%)",
+    others: "Inflated XP points and repetitive quiz grinding",
+  },
+  {
+    aspect: "Daily XP & Streaks",
+    hplabs: "None — removed so you practice honestly at your pace",
+    others: "Daily login bonuses and punitive streak penalties",
+  },
+  {
+    aspect: "Final Deliverable",
+    hplabs: "Printable End-to-End PDF VAPT Report (CVSS, CWE, fixes)",
+    others: "Generic badge icon with no technical report",
+  },
+];
+
+const WORKFLOW_STEPS = [
+  {
+    num: "01",
+    title: "Create Your Account",
+    desc: "Sign up free or sign in to initialize your private Protection % ledger and findings buckets.",
+  },
+  {
+    num: "02",
+    title: "Test Live hpvuln.in",
+    desc: "Inspect headers, APIs, access control, and encrypted payloads on https://hpvuln.in with Burp, curl, or DevTools.",
+  },
+  {
+    num: "03",
+    title: "Submit Full PoC Evidence",
+    desc: "Upload a complete screenshot, add steps and observed output, and run optional crypto math verification.",
+  },
+  {
+    num: "04",
+    title: "Track & Export Report",
+    desc: "Review P1–P5 buckets, increase your individual Protection % toward 100%, and print your VAPT report.",
+  },
+];
+
+const FAQS = [
+  {
+    q: "Is HpLabs free and currently live for testing?",
+    a: "Yes. HpLabs is currently in active development as a testing preview. You can sign up for a free account or sign in right from the top of this page to explore the full VAPT workflow.",
+  },
+  {
+    q: "Why did you remove XP and daily login rewards?",
+    a: "Real security work is measured by verified vulnerability impact, not daily login clicks. We removed XP, daily bonus popups, and streak penalties so your progress reflects only confirmed findings and Protection % (0%–100%).",
+  },
+  {
+    q: "What happens if the verifier cannot auto-confirm my proof?",
+    a: "Instead of guessing, the verifier returns Needs Review and routes your submission straight to our human security review team. They verify the evidence, assign P1–P5 severity, or return a clear technical reason.",
+  },
+  {
+    q: "Does confirming a bug fix hpvuln.in for other users?",
+    a: "No. Live hpvuln.in stays shared for every researcher. Virtual hardening updates your personal Protection Twin inside HpLabs without changing the shared target.",
+  },
+];
 
 export default function LandingPage() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [expandedDomain, setExpandedDomain] = useState<string | null>(null);
-  const [expandedModule, setExpandedModule] = useState<string | null>(null);
-
-  const toggleDomain = (id: string) => {
-    setExpandedDomain(prev => prev === id ? null : id);
-    setExpandedModule(null);
-  };
-  const toggleModule = (id: string) => {
-    setExpandedModule(prev => prev === id ? null : id);
-  };
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let animationFrameId: number;
-
-    const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    };
-    window.addEventListener('resize', resize);
-    resize();
-
-    // Small particles animation
-    const particles: { x: number, y: number, radius: number, vx: number, vy: number }[] = [];
-    const numParticles = Math.min(100, (canvas.width * canvas.height) / 15000);
-    
-    for (let i = 0; i < numParticles; i++) {
-      particles.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        radius: Math.random() * 2 + 0.5,
-        vx: (Math.random() - 0.5) * 0.5,
-        vy: (Math.random() - 0.5) * 0.5
-      });
-    }
-
-    const draw = () => {
-      animationFrameId = requestAnimationFrame(draw);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      
-      ctx.fillStyle = 'rgba(191, 95, 255, 0.4)';
-      
-      particles.forEach(p => {
-        p.x += p.vx;
-        p.y += p.vy;
-        
-        if (p.x < 0) p.x = canvas.width;
-        if (p.x > canvas.width) p.x = 0;
-        if (p.y < 0) p.y = canvas.height;
-        if (p.y > canvas.height) p.y = 0;
-        
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fill();
-      });
-    };
-
-    draw();
-    
-    return () => {
-      window.removeEventListener('resize', resize);
-      cancelAnimationFrame(animationFrameId);
-    };
-  }, []);
-
-  const navLinks = [
-    { name: 'Features', href: '#features' },
-    { name: 'Timeline', href: '#features' }, // Usually maps to a timeline section, linking to features for now
-    { name: 'Domains', href: '#domains' },
-      { name: 'Public Hub', href: '/public' },
-    { name: 'Pricing', href: '#xp' }, // Mapping to XP for now
-  ];
+  const { user } = useAuth();
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return (
-    <div className="min-h-screen bg-[var(--hp-bg)] text-[var(--hp-text-muted)] font-sans overflow-x-hidden relative">
-      <style dangerouslySetInnerHTML={{__html: `
-        html { scroll-behavior: smooth; }
-        .glow-text { text-shadow: 0 0 8px rgba(191,95,255,0.3); }
-        .glass-panel {
-          background: var(--hp-card-bg);
-          backdrop-filter: blur(10px);
-          -webkit-backdrop-filter: blur(10px);
-          border: 1px solid var(--hp-border);
-        }
-        .glass-panel:hover {
-          border-color: var(--hp-primary);
-          box-shadow: 0 0 25px var(--hp-primary);
-        }
-        .radial-bg {
-          background: radial-gradient(circle at 50% 50%, rgba(191,95,255,0.15) 0%, transparent 60%);
-        }
-        @keyframes float {
-          0% { transform: translateY(0px); }
-          50% { transform: translateY(-10px); }
-          100% { transform: translateY(0px); }
-        }
-        .animate-float { animation: float 6s ease-in-out infinite; }
-      `}} />
+    <div className="min-h-screen bg-[#030406] text-[#E2E8F0] flex flex-col">
+      <Navbar />
 
-      {/* Navbar */}
-      <nav className={`fixed top-0 w-full z-50 transition-all duration-300 ${
-        isScrolled ? 'bg-[var(--hp-bg)]/80 backdrop-blur-md border-b border-[var(--hp-border)] py-3' : 'bg-transparent py-5'
-      }`}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center">
-          <Link href="/" className="flex items-center gap-3 group">
-            <img
-              src="/hplabs-logo.png"
-              alt="HpLabs Logo"
-              className="w-10 h-10 object-contain drop-shadow-[0_0_8px_rgba(191,95,255,0.4)] group-hover:scale-105 transition-all duration-300"
-            />
-            <div className="flex flex-col">
-              <span className="text-xl font-extrabold tracking-tight text-[var(--hp-text)] font-mono glow-text">HpLabs</span>
-              <span className="text-[10px] text-[var(--hp-text-muted)] font-mono leading-none">From HackerPlus</span>
-            </div>
-          </Link>
-
-          {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-8">
-            <div className="flex items-center gap-6">
-              {navLinks.map((link) => (
-                <Link key={link.name} href={link.href} className="text-sm font-medium text-[var(--hp-text-muted)] hover:text-[var(--hp-primary)] transition-colors">
-                  {link.name}
-                </Link>
-              ))}
-            </div>
-            <div className="flex items-center gap-4">
-              <ThemeToggle />
-              <Link href="/dashboard" className="px-5 py-2.5 text-sm font-medium text-[var(--hp-text)] border border-[var(--hp-border-hover)] rounded-md hover:bg-[var(--hp-primary)]/10 hover:border-[#bf5fff] transition-all">Open App</Link>
-              <Link href="/dashboard" className="px-5 py-2.5 text-sm font-medium text-white dark:text-[#06030c] bg-[var(--hp-primary)] hover:bg-[var(--hp-secondary)] rounded-md transition-all shadow-[0_0_8px_rgba(191,95,255,0.3)] hover:shadow-[0_0_15px_rgba(224,64,251,0.5)] font-bold">Open App</Link>
-            </div>
-          </div>
-
-          {/* Mobile Toggle */}
-          <button type="button" className="md:hidden text-[var(--hp-text)] relative z-[60] p-2" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-            {mobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
-          </button>
-        </div>
-
-        {/* Mobile Nav Menu */}
-        {mobileMenuOpen && (
-          <div className="md:hidden absolute top-full left-0 w-full bg-[var(--hp-bg)]/95 backdrop-blur-lg border-b border-[var(--hp-border)] py-4 flex flex-col px-6 gap-4">
-            {navLinks.map((link) => (
-              <Link key={link.name} href={link.href} onClick={() => setMobileMenuOpen(false)} className="text-lg font-medium text-[var(--hp-text-muted)] hover:text-[var(--hp-primary)] py-2 border-b border-white/5">
-                {link.name}
-              </Link>
-            ))}
-            <div className="flex flex-col gap-3 mt-2">
-              <div className="flex justify-center mb-2"><ThemeToggle /></div>
-              <Link href="/dashboard" className="px-5 py-3 text-center text-sm font-medium text-[var(--hp-text)] border border-[var(--hp-border-hover)] rounded-md hover:bg-[var(--hp-primary)]/10">Open App</Link>
-              <Link href="/dashboard" className="px-5 py-3 text-center text-sm font-medium text-white dark:text-[#06030c] bg-[var(--hp-primary)] rounded-md font-bold">Open App</Link>
-            </div>
-          </div>
-        )}
-      </nav>
-
-      {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
-        {/* Matrix Rain Background */}
-        <div className="absolute inset-0 z-0 opacity-40 pointer-events-none">
-          <canvas ref={canvasRef} className="block w-full h-full" />
-        </div>
-        
-        {/* Ambient Glow */}
-        <div className="absolute inset-0 z-0 radial-bg pointer-events-none"></div>
-
-        <div className="relative z-10 max-w-5xl mx-auto px-6 text-center">
-          <div className="flex flex-col items-center gap-3 mb-6">
-            <div className="inline-block px-4 py-1.5 rounded-full border border-[var(--hp-border)] bg-[var(--hp-primary)]/10 text-[var(--hp-secondary)] text-sm font-mono tracking-wider font-semibold animate-float">
-              1947  FIRST DOCUMENTED COMPUTER BUG
-            </div>
-            
-          </div>
-          <h1 className="text-5xl md:text-5xl font-extrabold text-[var(--hp-text)] mb-4 tracking-tight leading-tight">
-            Hack Real IPs.<br />
-            <span className="bg-clip-text text-transparent bg-gradient-to-r from-[var(--hp-primary)] to-[#e040fb]">Master Every Vulnerability.</span>
-          </h1>
-          <p className="text-lg md:text-xl text-slate-400 max-w-3xl mx-auto mb-10 leading-relaxed">
-            From early computer bugs to modern CVEs  master vulnerabilities, attack vectors, exploitation techniques, and real-world security research.
-          </p>
-          
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-5 mb-16">
-            <Link href="/dashboard" className="w-full sm:w-auto px-8 py-4 bg-[var(--hp-primary)] text-white dark:text-[#06030c] font-bold rounded-md hover:bg-[var(--hp-secondary)] transition-all shadow-[0_0_8px_rgba(191,95,255,0.3)] hover:shadow-[0_0_15px_rgba(224,64,251,0.5)] flex items-center justify-center gap-2">
-              <Terminal size={20} />Open App</Link>
-            <Link href="#features" className="w-full sm:w-auto px-8 py-4 bg-transparent text-[var(--hp-text)] font-semibold rounded-md border border-[var(--hp-border-hover)] hover:bg-[var(--hp-primary)]/10 transition-all flex items-center justify-center gap-2">
-              <Play size={20} />
-              Watch Demo
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto pt-8 border-t border-[var(--hp-border)]">
-            <div className="flex flex-col items-center">
-              <span className="text-3xl font-bold text-[var(--hp-text)] mb-1">200+</span>
-              <span className="text-sm text-slate-400 font-mono">Labs</span>
-            </div>
-            <div className="flex flex-col items-center">
-              <span className="text-3xl font-bold text-[var(--hp-text)] mb-1">79+</span>
-              <span className="text-sm text-slate-400 font-mono">Years (1947Present)</span>
-            </div>
-            <div className="flex flex-col items-center">
-              <span className="text-3xl font-bold text-[var(--hp-text)] mb-1">5</span>
-              <span className="text-sm text-slate-400 font-mono">Severity Tiers</span>
-            </div>
-            <div className="flex flex-col items-center">
-              <span className="text-3xl font-bold text-[var(--hp-text)] mb-1">15+</span>
-              <span className="text-sm text-slate-400 font-mono">Domains</span>
+      <main className="flex-1">
+        {/* Development Status Banner */}
+        <div className="pt-[70px] bg-[#030406]">
+          <div className="border-b border-[#F59E0B]/30 bg-[#F59E0B]/10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-center gap-2 text-center text-xs text-[#FDE68A]">
+              <Wrench className="w-3.5 h-3.5 text-[#FCD34D] shrink-0" />
+              <span>
+                <strong className="text-[#FEF3C7]">Site in Active Development:</strong> This is a live testing preview of HpLabs. Sign in or create a free account below to test the full <span className="font-mono text-[#FFFFFF]">hpvuln.in</span> VAPT workflow.
+              </span>
             </div>
           </div>
         </div>
-      </section>
 
-      {/* What is HpLabs Section */}
-      <section id="features" className="py-24 relative z-10 bg-[var(--hp-bg)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold text-[var(--hp-text)] mb-4">
-              What is <span className="text-[var(--hp-primary)]">HpLabs?</span>
-            </h2>
-            <p className="text-slate-400 text-lg max-w-2xl mx-auto">The ultimate cybersecurity training platform built for realism.</p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[
-              { icon: <Network className="text-[var(--hp-primary)] mb-4" size={36} />, title: 'Real IP Labs', desc: 'No sandboxed browser VMs. Activate a lab  get a real IP  hack with your own Kali/Parrot Linux.' },
-              { icon: <Activity className="text-[var(--hp-primary)] mb-4" size={36} />, title: '1947Present Timeline', desc: 'Every vulnerability discovered from early computer bugs to present day. Grace Hopper bug  Log4Shell  latest 2026 exploits.' },
-              { icon: <Award className="text-[var(--hp-primary)] mb-4" size={36} />, title: 'Severity Progression', desc: 'Information  Low  Medium  High  Critical. XP gates ensure you master fundamentals before advanced exploits.' },
-              { icon: <Lock className="text-[var(--hp-primary)] mb-4" size={36} />, title: 'Unique Flags', desc: 'Every user gets a different flag hash. Copy-paste writeups don\'t work here. You have to understand the exploit.' },
-              { icon: <Search className="text-[var(--hp-primary)] mb-4" size={36} />, title: 'CVE/CWE/MITRE Mapped', desc: 'Every lab has CVE references, CWE classification, and MITRE ATT&CK technique mapping for real-world context.' },
-              { icon: <Cloud className="text-[var(--hp-primary)] mb-4" size={36} />, title: 'Multi-Domain', desc: 'Web, API, Network, Cloud, Mobile, Active Directory, Wireless, IoT, OT/ICS, Kubernetes, Container security.' },
-            ].map((feature, i) => (
-              <div key={i} className="glass-panel p-8 rounded-2xl transition-all duration-300">
-                {feature.icon}
-                <h3 className="text-xl font-bold text-[var(--hp-text)] mb-3">{feature.title}</h3>
-                <p className="text-slate-400 leading-relaxed text-sm">{feature.desc}</p>
+        {/* HERO: Instant Explanation + Login & Sign Up Above the Fold */}
+        <section
+          className="relative pt-14 sm:pt-20 pb-16 sm:pb-24 overflow-hidden"
+          style={{
+            background:
+              "radial-gradient(ellipse 50% 55% at 15% 22%, rgba(0, 184, 255, 0.18) 0%, transparent 65%), radial-gradient(ellipse 50% 55% at 85% 24%, rgba(139, 92, 246, 0.18) 0%, transparent 65%), #030406",
+          }}
+        >
+          <div className="absolute inset-0 bg-grid opacity-70 pointer-events-none" aria-hidden="true" />
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-4xl mx-auto mb-12">
+              <div className="inline-flex flex-wrap items-center justify-center gap-3 px-4 py-1.5 rounded-full bg-[#0B0F17]/90 border border-white/[0.14] mb-6">
+                <span className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FCD34D]">
+                  <span className="w-2 h-2 rounded-full bg-[#F59E0B] hp-dot-pulse" />
+                  Development Preview
+                </span>
+                <span className="text-[#94A3B8] font-mono text-xs">|</span>
+                <span className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7DD3FC]">
+                  <span className="w-2 h-2 rounded-full bg-[#00B8FF] hp-dot-pulse" />
+                  Live Target · hpvuln.in
+                </span>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      {/* Interactive Lab Structure Section */}
-      <section id="domains" className="py-24 relative z-10 bg-[var(--hp-bg)] border-y border-[var(--hp-primary)]/10">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[300px] bg-[var(--hp-primary)]/5 blur-[120px] rounded-full pointer-events-none" />
-        <div className="max-w-4xl mx-auto px-6 relative">
-          <div className="text-center mb-14">
-            <h2 className="text-4xl md:text-5xl font-bold text-[var(--hp-text)] mb-4">
-              What&apos;s <span className="text-[var(--hp-primary)]">Inside?</span>
-            </h2>
-            <p className="text-slate-400 text-lg max-w-2xl mx-auto">Click any domain to explore its modules and sub-topics.</p>
-          </div>
+              <h1
+                className="font-display font-bold tracking-tight text-[#F8FAFC] leading-[1.06] mb-5"
+                style={{ fontSize: "clamp(2.15rem, 4.6vw, 4.1rem)" }}
+              >
+                Real-World VAPT Practice.
+                <br />
+                <span className="hp-text-gradient-labs">Verified Evidence.</span>
+              </h1>
 
-          <div className="space-y-2">
-            {[
-              {
-                id: 'red-team', icon: <Sword className="text-red-500" size={24} />, name: 'Red Team',
-                modules: [
-                  {
-                    id: 'pentesting', icon: '', name: 'Pentesting',
-                    subs: [
-                      { icon: '', name: 'Web Pentesting' },
-                      { icon: '', name: 'API Security' },
-                      { icon: '', name: 'Network Pentesting' },
-                      { icon: '', name: 'Mobile Pentesting' },
-                      { icon: '', name: 'Cloud Pentesting' },
-                      { icon: '', name: 'Container / Docker' },
-                      { icon: '', name: 'Kubernetes' },
-                      { icon: '', name: 'Active Directory' },
-                      { icon: '', name: 'Wireless Security' },
-                      { icon: '', name: 'OT / ICS / SCADA' },
-                      { icon: '', name: 'IoT Security' },
-                    ]
-                  },
-                  { id: 'exploit', icon: '', name: 'Exploit Development', subs: [] },
-                  { id: 'redops', icon: '', name: 'Red Team Ops', subs: [] },
-                  { id: 'reverse', icon: '', name: 'Reverse Engineering', subs: [] },
-                  { id: 'social', icon: '', name: 'Social Engineering', subs: [] },
-                ]
-              },
-              {
-                id: 'blue-team', icon: <Shield className="text-blue-500" size={24} />, name: 'Blue Team',
-                modules: [
-                  { id: 'soc', icon: '', name: 'SOC Analysis', subs: [] },
-                  { id: 'threathunt', icon: '', name: 'Threat Hunting', subs: [] },
-                  { id: 'incident', icon: '', name: 'Incident Response', subs: [] },
-                  { id: 'siem', icon: '', name: 'SIEM & Log Analysis', subs: [] },
-                ]
-              },
-              {
-                id: 'forensics', icon: <Microscope className="text-purple-500" size={24} />, name: 'Forensics & DFIR',
-                modules: [
-                  { id: 'dfir', icon: '', name: 'Digital Forensics', subs: [] },
-                  { id: 'malware', icon: '', name: 'Malware Analysis', subs: [] },
-                  { id: 'memforen', icon: '', name: 'Memory Forensics', subs: [] },
-                  { id: 'netforen', icon: '', name: 'Network Forensics', subs: [] },
-                ]
-              },
-              {
-                id: 'grc', icon: <ClipboardCheck className="text-teal-500" size={24} />, name: 'GRC & Compliance',
-                modules: [
-                  { id: 'iso', icon: '', name: 'ISO 27001', subs: [] },
-                  { id: 'nist', icon: '', name: 'NIST CSF', subs: [] },
-                  { id: 'soc2', icon: '', name: 'SOC 2', subs: [] },
-                  { id: 'gdpr', icon: '', name: 'GDPR / PCI-DSS', subs: [] },
-                ]
-              },
-              {
-                id: 'threat-intel', icon: <Radar className="text-orange-500" size={24} />, name: 'Threat Intelligence',
-                modules: [
-                  { id: 'osint', icon: '', name: 'OSINT', subs: [] },
-                  { id: 'cti', icon: '', name: 'Cyber Threat Intelligence', subs: [] },
-                  { id: 'darkweb', icon: '', name: 'Dark Web Monitoring', subs: [] },
-                  { id: 'ioc', icon: '', name: 'IOC Analysis', subs: [] },
-                ]
-              },
-              {
-                id: 'cloud', icon: <Cloud className="text-sky-400" size={24} />, name: 'Cloud Security',
-                modules: [
-                  { id: 'aws', icon: '', name: 'AWS Security', subs: [] },
-                  { id: 'gcp', icon: '', name: 'GCP Security', subs: [] },
-                  { id: 'azure', icon: '', name: 'Azure Security', subs: [] },
-                ]
-              },
-              {
-                id: 'hardware', icon: <Cpu className="text-emerald-500" size={24} />, name: 'Hardware Hacking',
-                isDirectLink: true,
-                href: '/hardware',
-                modules: []
-              },
-            ].map((domain) => {
-              const isOpen = expandedDomain === domain.id;
-              return (
-                <div key={domain.id} className="rounded-xl overflow-hidden border border-[var(--hp-border)] bg-[var(--hp-card-bg)]">
-                  {/* Domain row  clickable */}
-                  <button
-                    type="button"
-                    onClick={() => toggleDomain(domain.id)}
-                    className="w-full flex items-center justify-between px-5 py-4 hover:bg-[var(--hp-primary)]/5 transition-colors text-left"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="text-2xl">{domain.icon}</span>
-                      <span className="font-bold text-[var(--hp-text)] text-base">{domain.name}</span>
-                      <span className="text-[11px] text-[var(--hp-text-muted)] font-mono">{domain.modules.length} modules</span>
-                    </div>
-                    <span className="text-[var(--hp-primary)] text-lg font-bold transition-transform duration-200" style={{ display: 'inline-block', transform: isOpen ? 'rotate(90deg)' : 'rotate(0deg)' }}></span>
-                  </button>
+              <p
+                className="text-[#D8E2F0] max-w-2xl mx-auto mb-8 leading-relaxed"
+                style={{ fontSize: "clamp(0.98rem, 1.3vw, 1.1rem)" }}
+              >
+                <strong className="text-[#F8FAFC] font-semibold">HpLabs</strong> is{" "}
+                <strong className="text-[#F8FAFC] font-semibold">HackerPlus&apos;s</strong> hands-on vulnerability assessment platform for testing the live shared target{" "}
+                <span className="font-mono text-[#7DD3FC]">hpvuln.in</span>. Submit real PoC screenshots, validate cryptographic payloads mathematically, track your individual{" "}
+                <strong className="text-[#F8FAFC]">0%–100% Protection %</strong>, and export a printable VAPT report.
+              </p>
 
-                  {/* Modules  shown when domain expanded */}
-                  {isOpen && (
-                    <div className="border-t border-[var(--hp-border)] divide-y divide-[var(--hp-border)]/50">
-                      {domain.modules.map((mod) => {
-                        const modOpen = expandedModule === mod.id;
-                        return (
-                          <div key={mod.id}>
-                            {/* Module row */}
-                            <button
-                              type="button"
-                              onClick={() => mod.subs.length > 0 ? toggleModule(mod.id) : undefined}
-                              className={`w-full flex items-center gap-3 px-6 py-3 text-left transition-colors ${mod.subs.length > 0 ? 'hover:bg-[var(--hp-primary)]/5 cursor-pointer' : 'cursor-default'}`}
-                            >
-                              <div className="w-4 h-px bg-[var(--hp-border)] shrink-0" />
-                              <span className="text-base shrink-0">{mod.icon}</span>
-                              <span className="text-sm font-medium text-[var(--hp-text)] flex-1">{mod.name}</span>
-                              {mod.subs.length > 0 && (
-                                <span className="text-[var(--hp-text-muted)] text-sm transition-transform duration-200" style={{ display: 'inline-block', transform: modOpen ? 'rotate(90deg)' : 'rotate(0deg)' }}></span>
-                              )}
-                            </button>
+              {/* Prominent Login & Sign Up right when the site opens */}
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-5">
+                {user ? (
+                  <>
+                    <Link href="/dashboard" className="btn btn-blue btn-lg w-full sm:w-auto">
+                      <ShieldCheck className="w-4 h-4" />
+                      Open Dashboard
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                    <Link href="/hunt" className="btn btn-ghost btn-lg w-full sm:w-auto">
+                      <Crosshair className="w-4 h-4" />
+                      Hunt hpvuln.in
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <Link href="/register" className="btn btn-blue btn-lg w-full sm:w-auto">
+                      <UserPlus className="w-4 h-4" />
+                      Create Free Account (Sign Up)
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                    <Link href="/login" className="btn btn-ghost btn-lg w-full sm:w-auto">
+                      <LogIn className="w-4 h-4" />
+                      Sign In (Login)
+                    </Link>
+                  </>
+                )}
+              </div>
 
-                            {/* Sub-domains  shown when module expanded */}
-                            {mod.subs.length > 0 && modOpen && (
-                              <div className="pb-2">
-                                {mod.subs.map((sub, si) => (
-                                  <div key={si} className="flex items-center gap-3 px-8 py-1.5">
-                                    <div className="ml-6 w-3 h-px bg-[var(--hp-border)] opacity-50 shrink-0" />
-                                    <span className="text-base shrink-0">{sub.icon}</span>
-                                    <span className="text-xs text-[var(--hp-text-muted)]">{sub.name}</span>
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+              <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-[#B8C5D8]">
+                <a
+                  href="https://hpvuln.in"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[#7DD3FC] hover:text-[#FFFFFF] transition-colors"
+                >
+                  Open Live Target hpvuln.in <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+                <span className="text-white/20">|</span>
+                <a
+                  href="#compare"
+                  className="text-[#D8E2F0] hover:text-[#FFFFFF] transition-colors"
+                >
+                  See How HpLabs Differs
+                </a>
+                <span className="text-white/20">|</span>
+                <a
+                  href="https://www.hackerplus.in"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[#D8E2F0] hover:text-[#FFFFFF] transition-colors"
+                >
+                  HackerPlus.in <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            </div>
 
-          <div className="text-center mt-10">
-            <Link href="/dashboard" className="inline-flex items-center gap-2 px-8 py-3 rounded-xl text-sm font-bold text-white transition-all hover:scale-105" style={{ background: 'linear-gradient(135deg, #7c3aed, #bf5fff)', boxShadow: '0 0 30px rgba(191,95,255,0.3)' }}>
-              Open App
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* How It Works */}
-      <section className="py-24 relative z-10 bg-[var(--hp-bg)]">
-        <div className="max-w-5xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-[var(--hp-text)] mb-4">How It Works</h2>
-            <p className="text-slate-400 text-lg">Your path from novice to expert.</p>
-          </div>
-          
-          <div className="relative">
-            {/* Connecting line */}
-            <div className="hidden md:block absolute top-1/2 left-0 w-full h-1 bg-gradient-to-r from-[var(--hp-primary)]/10 via-[#bf5fff]/40 to-[#bf5fff]/10 -translate-y-1/2 z-0"></div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-8 relative z-10">
-              {[
-                { step: '01', title: 'Register', desc: 'Create a free account to track your progress.' },
-                { step: '02', title: 'Choose Domain', desc: 'Select Red Team, Blue Team, or others.' },
-                { step: '03', title: 'Select Level', desc: 'Pick severity appropriate for your XP.' },
-                { step: '04', title: 'Hack & Submit', desc: 'Activate lab, get IP, hack, and submit flag.' },
-              ].map((item, i) => (
-                <div key={i} className="flex flex-col items-center text-center">
-                  <div className="w-16 h-16 rounded-full bg-[var(--hp-bg)] border-2 border-[#bf5fff] flex items-center justify-center text-2xl font-bold text-[var(--hp-primary)] mb-6 shadow-[0_0_8px_rgba(191,95,255,0.3)]">
-                    {item.step}
+            {/* Pipeline Summary Deck */}
+            <div className="max-w-5xl mx-auto rounded-2xl border border-white/[0.12] bg-[#07090E] overflow-hidden shadow-[0_40px_110px_-28px_rgba(0,0,0,0.95)]">
+              <div className="h-[2px] w-full bg-gradient-to-r from-[#00B8FF] via-[#38BDF8] to-[#8B5CF6]" />
+              <div className="px-5 py-3 border-b border-white/[0.08] bg-[#030406]/80 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-3">
+                  <div className="flex gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#FF3358]/80" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#8B5CF6]/80" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#00B8FF]/80" />
                   </div>
-                  <h3 className="text-xl font-bold text-[var(--hp-text)] mb-2">{item.title}</h3>
-                  <p className="text-slate-400 text-sm">{item.desc}</p>
+                  <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#D8E2F0]">
+                    hpvuln.in · PoC Verification Pipeline
+                  </span>
+                </div>
+                <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#6EE7B7]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
+                  Zero XP · 100% Evidence Driven
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.08]">
+                <div className="p-5 space-y-3 bg-[#0B0F17]/60">
+                  <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7DD3FC]">
+                    01 · Intake &amp; Anti-Cheat
+                  </div>
+                  {[
+                    { name: "jimp Dark-Invert Enhance", state: "READY" },
+                    { name: "OCR Anchor Check", state: "3 ANCHORS" },
+                    { name: "aHash + dHash Anti-Cheat", state: "64-BIT" },
+                    { name: "Crypto Math Verifier", state: "AES / RSA" },
+                  ].map((row) => (
+                    <div
+                      key={row.name}
+                      className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg bg-[#07090E] border border-white/[0.06] text-xs"
+                    >
+                      <span className="text-[#E2E8F0]">{row.name}</span>
+                      <span className="font-mono text-[10px] text-[#38BDF8]">{row.state}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="p-5 space-y-3 bg-[#07090E]">
+                  <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#C4B5FD]">
+                    02 · 3-State Verdict Engine
+                  </div>
+                  <div className="rounded-xl border border-[#10B981]/35 bg-[#10B981]/10 p-3">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-[#6EE7B7]">
+                      <CheckCircle2 className="w-4 h-4" />
+                      Confirmed Vulnerability
+                    </div>
+                    <div className="text-[11px] text-[#D8E2F0] mt-1">
+                      Matched to HPV-xxx · bucketed P1–P5 with remediation &amp; weight %.
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-[#FF3358]/35 bg-[#FF3358]/10 p-3">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-[#FF8DA3]">
+                      <Lock className="w-4 h-4" />
+                      Not a Vulnerability
+                    </div>
+                    <div className="text-[11px] text-[#D8E2F0] mt-1">
+                      Exact deterministic reason returned — zero vague rejections.
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-[#F59E0B]/35 bg-[#F59E0B]/10 p-3">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-[#FCD34D]">
+                      <Users className="w-4 h-4" />
+                      Needs Review
+                    </div>
+                    <div className="text-[11px] text-[#D8E2F0] mt-1">
+                      Escalated straight to our human security review team queue.
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-5 space-y-3 bg-[#0B0F17]/60">
+                  <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#38BDF8]">
+                    03 · Protection Weighting (100%)
+                  </div>
+                  {HP_SEVERITY_ORDER.map((code) => {
+                    const meta = HP_SEVERITY_META[code];
+                    return (
+                      <div key={code} className="space-y-1">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-[#E2E8F0] font-medium">{meta.label}</span>
+                          <span className="font-mono text-[#D8E2F0]">{meta.weightPct}%</span>
+                        </div>
+                        <div className="h-1.5 w-full rounded-full bg-white/[0.08] overflow-hidden">
+                          <div
+                            className="h-full rounded-full"
+                            style={{ width: `${meta.weightPct}%`, backgroundColor: meta.color }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                  <div className="pt-2 border-t border-white/[0.08] flex items-center justify-between font-mono text-[11px] text-[#F8FAFC]">
+                    <span>TOTAL REGISTRY ({HPVULN_REGISTRY.length})</span>
+                    <span className="text-[#38BDF8]">100.0%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Stats Strip */}
+        <section className="border-y border-white/[0.08] bg-[#07090E] py-10">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+            {[
+              { value: String(HPVULN_REGISTRY.length), label: "Canonical HPV Entries" },
+              { value: "100%", label: "Exact Protection Weight" },
+              { value: "0 XP", label: "No Daily Grinding or Streaks" },
+              { value: "P1–P5", label: "Auto-Bucketed Findings" },
+            ].map((s) => (
+              <div key={s.label}>
+                <div className="font-display text-3xl sm:text-4xl font-bold text-[#F8FAFC] tracking-tight">
+                  {s.value}
+                </div>
+                <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#B8C5D8] mt-1.5">
+                  {s.label}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 01 · What is HpLabs? */}
+        <section id="about" className="py-20 bg-[#030406]">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="hp-obsidian-card rounded-2xl p-7 sm:p-10">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#00B8FF]/35 bg-[#00B8FF]/10 font-mono text-[11px] uppercase tracking-[0.14em] text-[#7DD3FC] mb-5">
+                01 · What Is HpLabs?
+              </div>
+              <h2
+                className="font-display font-bold text-[#F8FAFC] mb-4"
+                style={{ fontSize: "clamp(1.75rem, 3.2vw, 2.5rem)" }}
+              >
+                An End-to-End Vulnerability Assessment Workspace — Not a Quiz Site
+              </h2>
+              <p className="text-[#D8E2F0] leading-relaxed mb-4">
+                HpLabs is a practical cybersecurity platform built by <strong className="text-[#F8FAFC]">HackerPlus</strong> to bridge the gap between learning security theory and conducting a real corporate VAPT engagement. Instead of solving disconnected multiple-choice questions or hunting hidden static flags, you legally inspect and test our dedicated live web application{" "}
+                <a
+                  href="https://hpvuln.in"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-mono text-[#7DD3FC] hover:underline"
+                >
+                  https://hpvuln.in
+                </a>
+                .
+              </p>
+              <p className="text-[#D8E2F0] leading-relaxed">
+                When you discover a security flaw, you submit proof exactly like in a real bug bounty or client pentest: a full uncropped screenshot, reproduction steps, observed output, and optional encrypted payload details. Our verification pipeline checks every proof honestly, updates your individual <strong className="text-[#F8FAFC]">Protection %</strong> score (0% to 100%), and builds a report-ready portfolio of confirmed P1–P5 findings.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* 02 · What's Inside? */}
+        <section id="inside" className="py-20 bg-[#07090E] border-y border-white/[0.08]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-2xl mx-auto text-center mb-14">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-white/[0.14] bg-white/[0.04] font-mono text-[11px] uppercase tracking-[0.14em] text-[#7DD3FC] mb-4">
+                02 · What&apos;s Inside
+              </div>
+              <h2
+                className="font-display font-bold text-[#F8FAFC]"
+                style={{ fontSize: "clamp(1.85rem, 3.4vw, 2.75rem)" }}
+              >
+                Everything Built Into the Platform
+              </h2>
+              <p className="text-[#D8E2F0] mt-4">
+                Six core systems work together from target discovery to PDF VAPT report export.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {WHATS_INSIDE.map(({ icon: Icon, title, desc }) => (
+                <div key={title} className="why-card hp-obsidian-card hp-obsidian-card-hover rounded-2xl p-6">
+                  <div className="w-11 h-11 rounded-xl bg-[#00B8FF]/10 border border-[#00B8FF]/30 flex items-center justify-center text-[#38BDF8] mb-5">
+                    <Icon className="w-5 h-5" strokeWidth={1.75} />
+                  </div>
+                  <h3 className="font-display text-lg font-bold text-[#F8FAFC] mb-2">{title}</h3>
+                  <p className="text-sm text-[#D8E2F0] leading-relaxed">{desc}</p>
                 </div>
               ))}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
+        {/* 03 · What Do You Get? */}
+        <section id="outcomes" className="py-20 bg-[#030406]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-2xl mx-auto text-center mb-14">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-white/[0.14] bg-white/[0.04] font-mono text-[11px] uppercase tracking-[0.14em] text-[#6EE7B7] mb-4">
+                03 · What You Get
+              </div>
+              <h2
+                className="font-display font-bold text-[#F8FAFC]"
+                style={{ fontSize: "clamp(1.85rem, 3.4vw, 2.75rem)" }}
+              >
+                Tangible Results From Every Finding
+              </h2>
+              <p className="text-[#D8E2F0] mt-4">
+                Every confirmed vulnerability adds real technical depth to your portfolio — never empty points.
+              </p>
+            </div>
 
-      
-      
-
-
-      
-
-
-      {/* Ecosystem / HackerPlus Section */}
-      <section className="relative py-24 z-10 bg-[var(--hp-bg)] border-t border-[var(--hp-border)] overflow-hidden">
-        {/* Ambient glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-4xl h-[300px] bg-[var(--hp-primary)]/5 blur-[100px] rounded-full pointer-events-none" />
-        
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold font-mono mb-4">The <span className="text-[var(--hp-primary)]">HackerPlus</span> Ecosystem</h2>
-            <p className="text-[var(--hp-text-muted)] max-w-2xl mx-auto">
-              HpLabs is just the beginning. Explore our complete cybersecurity training environment.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-            {/* HackerPlus Card */}
-            <div className="relative group p-8 rounded-2xl bg-[var(--hp-card-bg)] border border-[var(--hp-border)] hover:border-[var(--hp-primary)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_0_30px_rgba(0,255,65,0.1)]">
-              <div className="absolute inset-0 bg-gradient-to-br from-[var(--hp-primary)]/5 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity" />
-              <div className="relative z-10">
-                <div className="w-12 h-12 rounded-xl bg-[var(--hp-bg-2)] border border-[var(--hp-border)] flex items-center justify-center mb-6 group-hover:border-[var(--hp-primary)]/50 transition-colors">
-                  <Shield className="text-[var(--hp-text-muted)] group-hover:text-[var(--hp-primary)] transition-colors" size={24} />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {OUTCOMES.map((item) => (
+                <div key={item.num} className="hp-obsidian-card rounded-2xl p-6 flex flex-col gap-3">
+                  <span className="font-mono text-xs font-bold tracking-[0.14em] text-[#6EE7B7]">
+                    {item.num}
+                  </span>
+                  <h3 className="font-display text-base font-bold text-[#F8FAFC]">{item.title}</h3>
+                  <p className="text-sm text-[#D8E2F0] leading-relaxed">{item.desc}</p>
                 </div>
-                <h3 className="text-2xl font-bold mb-3 font-mono">HackerPlus</h3>
-                <p className="text-[var(--hp-text-muted)] mb-6 text-sm leading-relaxed">
-                  The parent platform behind HpLabs. HackerPlus is India's premier cybersecurity training and services ecosystem, offering professional courses, certifications, and top-tier security services for organizations.
-                </p>
-                <a 
-                  href="https://hackerplus.in" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-sm font-bold text-[var(--hp-text)] hover:text-[var(--hp-primary)] transition-colors"
-                >
-                  Visit HackerPlus.in <ArrowRight size={16} />
-                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 04 · Why Use HpLabs? */}
+        <section id="use-cases" className="py-20 bg-[#07090E] border-y border-white/[0.08]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-2xl mx-auto text-center mb-14">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-white/[0.14] bg-white/[0.04] font-mono text-[11px] uppercase tracking-[0.14em] text-[#C4B5FD] mb-4">
+                04 · Practical Use
+              </div>
+              <h2
+                className="font-display font-bold text-[#F8FAFC]"
+                style={{ fontSize: "clamp(1.85rem, 3.4vw, 2.75rem)" }}
+              >
+                Who Uses HpLabs &amp; Why It Matters
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+              {WHO_USES_IT.map(({ icon: Icon, title, desc }) => (
+                <div key={title} className="hp-obsidian-card rounded-2xl p-6">
+                  <div className="w-10 h-10 rounded-xl bg-[#8B5CF6]/15 border border-[#8B5CF6]/35 flex items-center justify-center text-[#C4B5FD] mb-4">
+                    <Icon className="w-5 h-5" strokeWidth={1.75} />
+                  </div>
+                  <h3 className="font-display text-base font-bold text-[#F8FAFC] mb-2">{title}</h3>
+                  <p className="text-sm text-[#D8E2F0] leading-relaxed">{desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 05 · HpLabs vs Other Platforms */}
+        <section id="compare" className="py-20 bg-[#030406]">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-2xl mx-auto text-center mb-12">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-white/[0.14] bg-white/[0.04] font-mono text-[11px] uppercase tracking-[0.14em] text-[#7DD3FC] mb-4">
+                05 · The Difference
+              </div>
+              <h2
+                className="font-display font-bold text-[#F8FAFC]"
+                style={{ fontSize: "clamp(1.85rem, 3.4vw, 2.75rem)" }}
+              >
+                HpLabs vs Other Practice Platforms
+              </h2>
+              <p className="text-[#D8E2F0] mt-3">
+                Built around genuine VAPT proof, honest triage, and individual Protection % — not gamified daily streaks.
+              </p>
+            </div>
+
+            <div className="hp-obsidian-card rounded-2xl overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-[#07090E] border-b border-white/[0.1] font-mono text-xs uppercase tracking-wider">
+                    <tr>
+                      <th className="px-5 py-4 text-[#B8C5D8]">Capability</th>
+                      <th className="px-5 py-4 text-[#7DD3FC]">HpLabs (HackerPlus)</th>
+                      <th className="px-5 py-4 text-[#94A3B8]">Typical Platforms</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/[0.06]">
+                    {COMPARISON_ROWS.map((row) => (
+                      <tr key={row.aspect} className="hover:bg-white/[0.02]">
+                        <td className="px-5 py-4 font-semibold text-[#F8FAFC] whitespace-nowrap">{row.aspect}</td>
+                        <td className="px-5 py-4 text-[#E2E8F0]">
+                          <span className="inline-flex items-start gap-2">
+                            <Check className="w-4 h-4 text-[#6EE7B7] shrink-0 mt-0.5" />
+                            <span>{row.hplabs}</span>
+                          </span>
+                        </td>
+                        <td className="px-5 py-4 text-[#B8C5D8]">
+                          <span className="inline-flex items-start gap-2">
+                            <Minus className="w-4 h-4 text-[#94A3B8] shrink-0 mt-0.5" />
+                            <span>{row.others}</span>
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
+          </div>
+        </section>
 
-            {/* HPVuln Card */}
-            <div className="relative group p-8 rounded-2xl bg-[var(--hp-card-bg)] border border-[var(--hp-border)] hover:border-[var(--hp-cyan)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_0_30px_rgba(0,255,255,0.1)]">
-              <div className="absolute inset-0 bg-gradient-to-br from-[var(--hp-cyan)]/5 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity" />
-              <div className="relative z-10">
-                <div className="w-12 h-12 rounded-xl bg-[var(--hp-bg-2)] border border-[var(--hp-border)] flex items-center justify-center mb-6 group-hover:border-[var(--hp-cyan)]/50 transition-colors">
-                  <Target className="text-[var(--hp-text-muted)] group-hover:text-[var(--hp-cyan)] transition-colors" size={24} />
+        {/* 06 · How It Works + Bottom CTA */}
+        <section className="py-20 bg-[#07090E] border-y border-white/[0.08]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-2xl mx-auto text-center mb-12">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-white/[0.14] bg-white/[0.04] font-mono text-[11px] uppercase tracking-[0.14em] text-[#C4B5FD] mb-4">
+                06 · Quick Start
+              </div>
+              <h2
+                className="font-display font-bold text-[#F8FAFC]"
+                style={{ fontSize: "clamp(1.85rem, 3.4vw, 2.75rem)" }}
+              >
+                Start Testing in Four Steps
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-14">
+              {WORKFLOW_STEPS.map((step) => (
+                <div key={step.num} className="hp-obsidian-card rounded-2xl p-6 flex flex-col gap-3">
+                  <span className="font-mono text-xs font-bold tracking-[0.14em] text-[#38BDF8]">
+                    {step.num}
+                  </span>
+                  <h3 className="font-display text-base font-bold text-[#F8FAFC]">{step.title}</h3>
+                  <p className="text-sm text-[#D8E2F0] leading-relaxed">{step.desc}</p>
                 </div>
-                <h3 className="text-2xl font-bold mb-3 font-mono">HPVuln Target</h3>
-                <p className="text-[var(--hp-text-muted)] mb-6 text-sm leading-relaxed">
-                  Want to test your skills in the wild? Try HPVuln, our completely free, intentionally vulnerable web application. Anyone can legally pentest this site to practice real-world exploits safely.
-                </p>
-                <a 
-                  href="https://hpvuln.in" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-sm font-bold text-[var(--hp-text)] hover:text-[var(--hp-cyan)] transition-colors"
-                >
-                  Hack HPVuln.in <ArrowRight size={16} />
-                </a>
+              ))}
+            </div>
+
+            <div className="max-w-3xl mx-auto hp-obsidian-card rounded-2xl p-8 text-center border-[#00B8FF]/30">
+              <FolderCheck className="w-8 h-8 text-[#38BDF8] mx-auto mb-3" />
+              <h3 className="font-display text-2xl font-bold text-[#F8FAFC] mb-2">
+                Ready to Test the Preview?
+              </h3>
+              <p className="text-sm text-[#D8E2F0] mb-6 max-w-xl mx-auto">
+                Sign in with your account or register free to explore <span className="font-mono text-[#7DD3FC]">hpvuln.in</span> PoC verification, P1–P5 buckets, and your personal Protection % tracker.
+              </p>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <Link href={user ? "/hunt" : "/register"} className="btn btn-blue btn-lg w-full sm:w-auto">
+                  {user ? <Crosshair className="w-4 h-4" /> : <UserPlus className="w-4 h-4" />}
+                  {user ? "Start Hunting hpvuln.in" : "Sign Up Free"}
+                </Link>
+                <Link href={user ? "/dashboard" : "/login"} className="btn btn-ghost btn-lg w-full sm:w-auto">
+                  <LogIn className="w-4 h-4" />
+                  {user ? "Open Dashboard" : "Sign In"}
+                </Link>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Footer */}
-      <footer className="py-12 border-t border-[var(--hp-border)] bg-[var(--hp-bg)] relative z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="flex items-center gap-3">
-            <img src="/hplabs-logo.png" alt="HpLabs Logo" className="w-8 h-8 object-contain drop-shadow-[0_0_10px_var(--hp-primary)]" />
-            <span className="text-xl font-bold tracking-tight text-[var(--hp-text)] font-mono">HpLabs</span>
-          </div>
-          
-          <div className="flex flex-col sm:flex-row items-center gap-6">
-            <a 
-              href="https://buymeacoffee.com/manivarma3p" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="flex items-center justify-center transition-transform hover:scale-105 opacity-90 hover:opacity-100"
-              title="Support HpLabs - Buy Me a Coffee"
-            >
-              <img 
-                src="https://cdn.brandfetch.io/idlFAkJfur/w/192/h/192/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&t=1690821080412" 
-                alt="Buy Me A Coffee" 
-                className="h-10 w-auto rounded-lg"
-              />
-            </a>
-            <div className="text-slate-400 text-sm">
-              &copy; {new Date().getFullYear()} HpLabs. From <a href="https://hackerplus.in" target="_blank" rel="noopener noreferrer" className="text-[var(--hp-primary)] hover:underline">HackerPlus</a>.
+        {/* Ecosystem Cross-Links */}
+        <section className="py-20 bg-[#030406]">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-12">
+              <h2 className="font-display font-bold text-[#F8FAFC]" style={{ fontSize: "clamp(1.85rem, 3.2vw, 2.6rem)" }}>
+                The HackerPlus Ecosystem
+              </h2>
+              <p className="text-[#D8E2F0] mt-3">
+                HpLabs connects directly to our enterprise cybersecurity services and live vulnerable target.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <a
+                href="https://www.hackerplus.in"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="eco-card hp-obsidian-card hp-obsidian-card-hover rounded-2xl p-7 block group"
+              >
+                <div className="w-11 h-11 rounded-xl bg-[#8B5CF6]/15 border border-[#8B5CF6]/40 flex items-center justify-center text-[#C4B5FD] mb-5">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#C4B5FD] mb-2">
+                  Parent Company
+                </div>
+                <h3 className="font-display text-xl font-bold text-[#F8FAFC] mb-2">HackerPlus.in</h3>
+                <p className="text-sm text-[#D8E2F0] leading-relaxed mb-5">
+                  Enterprise VAPT, Red Team assessments, 24/7 Blue Team SOC operations, Cloud security, and GRC compliance programs.
+                </p>
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#7DD3FC] group-hover:text-[#FFFFFF] transition-colors">
+                  Visit hackerplus.in <ArrowRight className="w-4 h-4" />
+                </span>
+              </a>
+
+              <a
+                href="https://hpvuln.in"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="eco-card hp-obsidian-card hp-obsidian-card-hover rounded-2xl p-7 block group"
+              >
+                <div className="w-11 h-11 rounded-xl bg-[#FF3358]/15 border border-[#FF3358]/40 flex items-center justify-center text-[#FF8DA3] mb-5">
+                  <Target className="w-5 h-5" />
+                </div>
+                <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#FF8DA3] mb-2">
+                  Authorized Live Target
+                </div>
+                <h3 className="font-display text-xl font-bold text-[#F8FAFC] mb-2">hpvuln.in</h3>
+                <p className="text-sm text-[#D8E2F0] leading-relaxed mb-5">
+                  Shared intentionally vulnerable web application built strictly for hands-on ethical testing and PoC verification inside HpLabs.
+                </p>
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#FF8DA3] group-hover:text-[#FFFFFF] transition-colors">
+                  Open hpvuln.in <ExternalLink className="w-4 h-4" />
+                </span>
+              </a>
             </div>
           </div>
-        </div>
-      </footer>
+        </section>
+
+        {/* Accessible FAQ */}
+        <section className="py-20 bg-[#07090E] border-t border-white/[0.08]">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-10">
+              <h2 className="font-display font-bold text-[#F8FAFC]" style={{ fontSize: "clamp(1.7rem, 3vw, 2.3rem)" }}>
+                Frequently Asked Questions
+              </h2>
+            </div>
+            <div className="space-y-3">
+              {FAQS.map((faq, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div key={faq.q} className="hp-obsidian-card rounded-xl overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(isOpen ? null : idx)}
+                      aria-expanded={isOpen}
+                      className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left font-display font-semibold text-[#F8FAFC]"
+                    >
+                      <span>{faq.q}</span>
+                      <span className="font-mono text-lg text-[#38BDF8] shrink-0">{isOpen ? "−" : "+"}</span>
+                    </button>
+                    {isOpen && (
+                      <div className="px-5 pb-5 pt-2 border-t border-white/[0.06] text-sm text-[#D8E2F0] leading-relaxed">
+                        {faq.a}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <SiteFooter />
     </div>
   );
 }
-

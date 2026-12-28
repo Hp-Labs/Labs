@@ -158,7 +158,7 @@ function EventCard({ ev }: { ev: SecurityEvent }) {
               <Link
                 href={`/labs/${ev.hplabsLabId}`}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold text-white transition-all hover:scale-105"
-                style={{ background: "linear-gradient(135deg, #7c3aed, #bf5fff)" }}
+                style={{ background: "linear-gradient(135deg, #00B8FF, #00B8FF)" }}
               >
                 <BookOpen size={11} /> Start Lab
               </Link>
@@ -167,7 +167,7 @@ function EventCard({ ev }: { ev: SecurityEvent }) {
               <Link
                 href="/labs"
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold text-white transition-all hover:scale-105"
-                style={{ background: "linear-gradient(135deg, #7c3aed, #bf5fff)" }}
+                style={{ background: "linear-gradient(135deg, #00B8FF, #00B8FF)" }}
               >
                 <BookOpen size={11} /> Browse Labs
               </Link>
