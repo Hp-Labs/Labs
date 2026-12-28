@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "End-to-End VAPT Report (Printable PDF)",
+  title: "HpLabs",
   description:
     "Printable executive and technical VAPT assessment report of your confirmed hpvuln.in findings with CVSS, CWE, reproduction steps, and remediation.",
   alternates: { canonical: "https://hplabs.in/report" },

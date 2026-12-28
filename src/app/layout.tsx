@@ -14,12 +14,9 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://hplabs.in"),
-  title: {
-    default: "HpLabs | hpvuln.in End-to-End VAPT Platform by HackerPlus",
-    template: "%s | HpLabs by HackerPlus",
-  },
+  title: "HpLabs",
   description:
-    "Hunt real vulnerabilities on hpvuln.in with OCR-gated PoC verification, deterministic crypto math validation, P1–P5 triage bucketing, and per-user Protection % tracking.",
+    "Hunt real vulnerabilities on hpvuln.in with structured PoC verification, real-world corporate VAPT workflows, P1–P5 triage bucketing, and per-user Protection % tracking.",
   keywords: [
     "HpLabs",
     "HackerPlus",

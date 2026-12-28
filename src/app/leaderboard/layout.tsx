@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 export const metadata: Metadata = {
-  title: "Global Leaderboard",
+  title: "HpLabs",
   description: "Top security researchers ranked by total confirmed hpvuln.in findings on HpLabs.",
   alternates: { canonical: "https://hplabs.in/leaderboard" },
 };

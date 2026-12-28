@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 export const metadata: Metadata = {
-  title: "Plans & Pricing",
+  title: "HpLabs",
   description: "Compare HpLabs plans and unlock expanded hpvuln.in assessment workflows and reporting.",
   alternates: { canonical: "https://hplabs.in/pricing" },
 };

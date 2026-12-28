@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 export const metadata: Metadata = {
-  title: "Certifications",
+  title: "HpLabs",
   description: "Track HackerPlus practical security certifications earned through verified VAPT assessments.",
   alternates: { canonical: "https://hplabs.in/certifications" },
 };
