@@ -26,7 +26,7 @@ import {
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import { useAuth } from "@/lib/auth";
-import { HPVULN_REGISTRY, HP_SEVERITY_META, HP_SEVERITY_ORDER } from "@/lib/hpvuln/registry";
+import { HP_SEVERITY_META, HP_SEVERITY_ORDER } from "@/lib/hpvuln/registry";
 
 const WHATS_INSIDE = [
   {
@@ -36,28 +36,28 @@ const WHATS_INSIDE = [
   },
   {
     icon: ClipboardCheck,
-    title: "27 Canonical Vulnerability Classes",
-    desc: "Structured across 6 real-world categories: Security Headers, Info Disclosure, Access Control & Logic, API/IDOR, Payload & Crypto, and Injection/Critical.",
+    title: "Real-World Vulnerability Categories",
+    desc: "Structured across 6 corporate VAPT areas: Security Headers, Information Disclosure, Access Control & Logic, API/IDOR, Payload & Crypto, and Injection/Critical.",
   },
   {
     icon: ScanSearch,
-    title: "Full vs Half PoC Screenshot Gate",
-    desc: "Local jimp image enhancement and OCR checks verify the hpvuln.in host, endpoint path, and HTTP status/response before intake — rejecting cropped or blurry proofs.",
+    title: "Real PoC Evidence Review",
+    desc: "Submit full request/response screenshots, optional video walkthroughs, clear steps, impact, and remediation — just like an actual corporate VAPT report.",
   },
   {
     icon: Binary,
-    title: "Deterministic Crypto Verification",
-    desc: "Mathematically validate Base64/Hex traps, hardcoded AES-CBC/ECB, PBKDF2/HKDF/XOR reversing, JWT tampering, HMAC integrity, and hybrid RSA+AES bypasses.",
+    title: "Encrypted Payload Testing",
+    desc: "Practice real-world reversing of encoded and encrypted API traffic — from Base64/Hex traps to AES, derived keys, JWTs, and hybrid crypto workflows.",
   },
   {
     icon: Users,
-    title: "3-State Verifier & Human Review",
-    desc: "Returns Confirmed, Not a Vulnerability (exact reason), or Needs Review escalated to our security review team. Zero guessed verdicts.",
+    title: "Structured Security Review",
+    desc: "Every submission moves through a transparent review lifecycle: Confirmed, Not a Vulnerability with clear feedback, or Under Review by our security team.",
   },
   {
     icon: ShieldCheck,
-    title: "Individual 0%–100% Protection Twin",
-    desc: "Your personal virtual hardening progress is tracked per account while live hpvuln.in remains shared for every researcher.",
+    title: "Personal Protection % Tracker",
+    desc: "Track how well you identify, report, and help patch vulnerabilities across hpvuln.in with your own 0%–100% Protection % score.",
   },
 ];
 
@@ -79,8 +79,8 @@ const OUTCOMES = [
   },
   {
     num: "04",
-    title: "Honest 0%–100% Mastery",
-    desc: "Measure real coverage by vulnerability severity weight totaling exactly 100% — no meaningless XP points or daily streak penalties.",
+    title: "Honest 0%–100% Progress",
+    desc: "Measure real VAPT coverage toward 100% site protection — no meaningless XP points or daily streak penalties.",
   },
 ];
 
@@ -103,50 +103,50 @@ const WHO_USES_IT = [
   {
     icon: Users,
     title: "Teams & Cohorts",
-    desc: "Track fair progress on the leaderboard strictly by unique confirmed findings and weighted Protection % rather than login streaks.",
+    desc: "Compare real VAPT output on the leaderboard strictly by total confirmed findings rather than login streaks.",
   },
 ];
 
 const COMPARISON_ROWS = [
   {
     aspect: "Target Environment",
-    hplabs: "Live shared web app (hpvuln.in) tested with your own tools",
-    others: "Static quiz prompts or throwaway copy-paste pages",
+    hplabs: "Realistic live web target tested end-to-end with Burp Suite, curl, and DevTools",
+    others: "Isolated mini-puzzles or pre-scripted quiz prompts",
   },
   {
-    aspect: "Proof Submission",
-    hplabs: "Full uncropped PoC screenshot + steps + observed output",
-    others: "Single secret flag string pasted into a box",
+    aspect: "How You Submit",
+    hplabs: "Real PoC evidence, reproduction steps, impact, and remediation — just like client engagements",
+    others: "Copy-paste a single secret flag string into a text box",
   },
   {
-    aspect: "Anti-Cheat Protection",
-    hplabs: "Perceptual image hashing (aHash + dHash) & per-user dedup",
-    others: "Shareable static flags easily copied across accounts",
+    aspect: "Review & Feedback",
+    hplabs: "Structured security review with clear feedback, approval, or retry guidance",
+    others: "Simple exact-match flag check with no real feedback",
   },
   {
-    aspect: "Verdict Accuracy",
-    hplabs: "3-state honest verifier + Human Security Review Queue",
-    others: "Blind exact-match regex with zero review path",
+    aspect: "Original Work",
+    hplabs: "Every finding must be your own genuine work — no shared answer keys",
+    others: "Static flags easily searched or copied from writeups",
   },
   {
-    aspect: "Crypto & Payload Checks",
-    hplabs: "Deterministic math checks (Base64, AES, PBKDF2, JWT, RSA)",
-    others: "Hardcoded answer keys or guesswork hints",
+    aspect: "Real-World Scope",
+    hplabs: "Headers, auth, access control, APIs, and encrypted payload workflows end-to-end",
+    others: "Narrow single-bug demos disconnected from real corporate apps",
   },
   {
-    aspect: "Progress Scoring",
-    hplabs: "Severity-weighted Protection % (exact sum = 100%)",
-    others: "Inflated XP points and repetitive quiz grinding",
+    aspect: "Progress & Ranking",
+    hplabs: "Measured by confirmed findings and Protection % — zero XP or streak grinding",
+    others: "Inflated XP points, daily login bonuses, and streak chasing",
   },
   {
-    aspect: "Daily XP & Streaks",
-    hplabs: "None — removed so you practice honestly at your pace",
-    others: "Daily login bonuses and punitive streak penalties",
+    aspect: "Corporate Readiness",
+    hplabs: "Builds real job habits: severity triage, impact writing, and developer-ready fixes",
+    others: "Game badges that rarely prepare you for real VAPT interviews",
   },
   {
     aspect: "Final Deliverable",
-    hplabs: "Printable End-to-End PDF VAPT Report (CVSS, CWE, fixes)",
-    others: "Generic badge icon with no technical report",
+    hplabs: "Downloadable PDF VAPT Report (severity, CVSS, CWE, steps, and remediation)",
+    others: "Completion checkbox with no client-ready report",
   },
 ];
 
@@ -335,13 +335,13 @@ export default function LandingPage() {
               <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.08]">
                 <div className="p-5 space-y-3 bg-[#0B0F17]/60">
                   <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7DD3FC]">
-                    01 · Intake &amp; Anti-Cheat
+                    01 · Real VAPT Intake
                   </div>
                   {[
-                    { name: "jimp Dark-Invert Enhance", state: "READY" },
-                    { name: "OCR Anchor Check", state: "3 ANCHORS" },
-                    { name: "aHash + dHash Anti-Cheat", state: "64-BIT" },
-                    { name: "Crypto Math Verifier", state: "AES / RSA" },
+                    { name: "Full Request & Response", state: "REQUIRED" },
+                    { name: "Marked Evidence PoC", state: "IMAGE / VIDEO" },
+                    { name: "Steps, Impact & Fix", state: "CORPORATE" },
+                    { name: "Encrypted Payload Flow", state: "PRO" },
                   ].map((row) => (
                     <div
                       key={row.name}
@@ -355,7 +355,7 @@ export default function LandingPage() {
 
                 <div className="p-5 space-y-3 bg-[#07090E]">
                   <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#C4B5FD]">
-                    02 · 3-State Verdict Engine
+                    02 · Review Outcomes
                   </div>
                   <div className="rounded-xl border border-[#10B981]/35 bg-[#10B981]/10 p-3">
                     <div className="flex items-center gap-2 text-xs font-semibold text-[#6EE7B7]">
@@ -363,7 +363,7 @@ export default function LandingPage() {
                       Confirmed Vulnerability
                     </div>
                     <div className="text-[11px] text-[#D8E2F0] mt-1">
-                      Matched to HPV-xxx · bucketed P1–P5 with remediation &amp; weight %.
+                      Bucketed P1–P5 with official impact, remediation &amp; CVSS context.
                     </div>
                   </div>
                   <div className="rounded-xl border border-[#FF3358]/35 bg-[#FF3358]/10 p-3">
@@ -372,23 +372,23 @@ export default function LandingPage() {
                       Not a Vulnerability
                     </div>
                     <div className="text-[11px] text-[#D8E2F0] mt-1">
-                      Exact deterministic reason returned — zero vague rejections.
+                      Clear explanation returned so you can refine your test and resubmit.
                     </div>
                   </div>
                   <div className="rounded-xl border border-[#F59E0B]/35 bg-[#F59E0B]/10 p-3">
                     <div className="flex items-center gap-2 text-xs font-semibold text-[#FCD34D]">
                       <Users className="w-4 h-4" />
-                      Needs Review
+                      Under Review
                     </div>
                     <div className="text-[11px] text-[#D8E2F0] mt-1">
-                      Escalated straight to our human security review team queue.
+                      Locked cleanly while our security team reviews your evidence.
                     </div>
                   </div>
                 </div>
 
                 <div className="p-5 space-y-3 bg-[#0B0F17]/60">
                   <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#38BDF8]">
-                    03 · Protection Weighting (100%)
+                    03 · Severity Buckets
                   </div>
                   {HP_SEVERITY_ORDER.map((code) => {
                     const meta = HP_SEVERITY_META[code];
@@ -396,20 +396,20 @@ export default function LandingPage() {
                       <div key={code} className="space-y-1">
                         <div className="flex items-center justify-between text-xs">
                           <span className="text-[#E2E8F0] font-medium">{meta.label}</span>
-                          <span className="font-mono text-[#D8E2F0]">{meta.weightPct}%</span>
+                          <span className="font-mono text-[#D8E2F0]">{code}</span>
                         </div>
                         <div className="h-1.5 w-full rounded-full bg-white/[0.08] overflow-hidden">
                           <div
                             className="h-full rounded-full"
-                            style={{ width: `${meta.weightPct}%`, backgroundColor: meta.color }}
+                            style={{ width: `${code === "P1" ? 95 : code === "P2" ? 78 : code === "P3" ? 60 : code === "P4" ? 42 : 26}%`, backgroundColor: meta.color }}
                           />
                         </div>
                       </div>
                     );
                   })}
                   <div className="pt-2 border-t border-white/[0.08] flex items-center justify-between font-mono text-[11px] text-[#F8FAFC]">
-                    <span>TOTAL REGISTRY ({HPVULN_REGISTRY.length})</span>
-                    <span className="text-[#38BDF8]">100.0%</span>
+                    <span>SITE PROTECTION GOAL</span>
+                    <span className="text-[#38BDF8]">100%</span>
                   </div>
                 </div>
               </div>
@@ -421,10 +421,10 @@ export default function LandingPage() {
         <section className="border-y border-white/[0.08] bg-[#07090E] py-10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
             {[
-              { value: String(HPVULN_REGISTRY.length), label: "Canonical HPV Entries" },
-              { value: "100%", label: "Exact Protection Weight" },
+              { value: "P1–P5", label: "Severity Classification" },
+              { value: "100%", label: "Site Protection Goal" },
               { value: "0 XP", label: "No Daily Grinding or Streaks" },
-              { value: "P1–P5", label: "Auto-Bucketed Findings" },
+              { value: "PDF", label: "Client-Ready VAPT Report" },
             ].map((s) => (
               <div key={s.label}>
                 <div className="font-display text-3xl sm:text-4xl font-bold text-[#F8FAFC] tracking-tight">
@@ -577,7 +577,7 @@ export default function LandingPage() {
                 HpLabs vs Other Practice Platforms
               </h2>
               <p className="text-[#D8E2F0] mt-3">
-                Built around genuine VAPT proof, honest triage, and individual Protection % — not gamified daily streaks.
+                Built to mirror how real corporate VAPT engagements actually run — so you walk away job-ready.
               </p>
             </div>
 
